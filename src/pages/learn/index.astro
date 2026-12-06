@@ -1,0 +1,102 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
+import { excerpt } from '../../lib/format';
+import finishes from '../../data/finishes.json';
+
+const guides = (await getCollection('guides')).sort((a, b) => a.data.order - b.data.order || a.data.short.localeCompare(b.data.short));
+const groups = [
+  { id: 'basics', section: 'learn', title: 'The basics', lede: 'What fiberglass cloth is made of, how it is woven, and how it is priced.' },
+  { id: 'weaves', section: 'weaves', title: 'Weaves', lede: 'Plain, twill, satin and the rest: how the yarns cross decides how the cloth drapes and how strong it is.' },
+  { id: 'finishes', section: 'finishes', title: 'Finishes', lede: 'The coating on the glass decides which resin it bonds to. Pick the finish before you pick the weave.' },
+];
+const posters = [
+  { src: '/media/weave-plain.webp', label: 'Plain', href: '/learn/plain-weave/' },
+  { src: '/media/weave-twill.webp', label: 'Twill', href: '/learn/2-x-2-twill/' },
+  { src: '/media/weave-satin.webp', label: 'Satin', href: '/learn/8-harness-satin/' },
+];
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+---
+<Base title="Learn about fiberglass cloth" description="Notes from the mill floor on glass chemistry, weaves, finishes, and how fiberglass cloth is sold.">
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Learn</p>
+      <h1 class="reveal">Know your cloth.</h1>
+      <p class="lede reveal">Notes from the mill floor on glass, weaves and finishes, written by the man who has sold it since the seventies.</p>
+      <nav class="jump" aria-label="On this page">
+        {groups.map((g) => <a class="btn btn-ghost btn-sm" href={`#${g.id}`}>{g.title}</a>)}
+        <a class="btn btn-ghost btn-sm" href="/learn/finish-codes/">Finish codes</a>
+      </nav>
+    </div>
+  </section>
+
+  {groups.map((g, gi) => {
+    const items = guides.filter((x) => x.data.section === g.section);
+    return (
+      <section class="wrap group" id={g.id} aria-labelledby={`${g.id}-h`}>
+        <div class="g-head">
+          <div>
+            <p class="num-label">0{gi + 1}</p>
+            <h2 id={`${g.id}-h`}>{g.title}</h2>
+            <p class="g-lede">{g.lede}</p>
+          </div>
+          {g.section === 'weaves' && (
+            <ul class="posters" role="list">
+              {posters.map((p) => (
+                <li><a href={p.href}><img src={p.src} alt="" width="720" height="720" loading="lazy" decoding="async" /><span>{p.label}</span></a></li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <ul class="cards" role="list" data-stagger>
+          {items.map((x) => (
+            <li>
+              <a class="card card-link gc" href={`/learn/${x.id}/`}>
+                <h3>{cap(x.data.short)}</h3>
+                <p>{excerpt(x.body ?? '', 130)}</p>
+                <span class="arrow-link sm">Read <Arrow /></span>
+              </a>
+            </li>
+          ))}
+          {g.section === 'finishes' && (
+            <li>
+              <a class="card card-link gc dark on-dark" href="/learn/finish-codes/">
+                <h3>Finish codes</h3>
+                <p>{finishes.finishes.length} finish codes, decoded. Search by the code printed on your roll.</p>
+                <span class="arrow-link sm">Look one up <Arrow /></span>
+              </a>
+            </li>
+          )}
+        </ul>
+      </section>
+    );
+  })}
+  <div class="pad"></div>
+</Base>
+
+<style>
+  .jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; }
+  .group { padding-top: 88px; scroll-margin-top: 80px; }
+  .g-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 32px; margin-bottom: 32px; }
+  .num-label { font: 500 .8125rem/1 var(--body); color: var(--stone); margin-bottom: 12px; font-variant-numeric: tabular-nums; }
+  .g-head h2 { font-size: clamp(2rem, 4vw, 3.25rem); letter-spacing: -.02em; }
+  .g-lede { max-width: 52ch; margin-top: 12px; color: var(--graphite); }
+  .posters { list-style: none; padding: 0; display: flex; gap: 12px; }
+  .posters a { display: grid; gap: 8px; justify-items: center; font-size: .875rem; color: var(--graphite); }
+  .posters a:hover { color: var(--ink); }
+  .posters img { width: 104px; height: 104px; border-radius: 18px; object-fit: cover; box-shadow: var(--shadow-card); transition: transform .5s var(--ease); }
+  .posters a:hover img { transform: scale(1.04); }
+  .cards { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .cards li { display: grid; }
+  .gc { display: flex; flex-direction: column; gap: 12px; padding: 28px; min-height: 220px; }
+  .gc h3 { font-size: 1.375rem; }
+  .gc p { color: var(--graphite); font-size: .9375rem; flex: 1; }
+  .gc.dark { background: var(--slate); }
+  .gc.dark h3 { color: #fff; }
+  .gc.dark p { color: rgba(255, 255, 255, .72); }
+  .gc.dark .arrow-link { color: #fff; }
+  .sm { font-size: .9375rem; }
+  .pad { height: 120px; }
+  @media (max-width: 520px) { .posters img { width: 88px; height: 88px; } }
+</style>

@@ -1,0 +1,13 @@
+---
+import { getCollection } from 'astro:content';
+import GuidePage from '../../components/GuidePage.astro';
+
+const LABEL = { learn: 'Basics', weaves: 'Weaves', finishes: 'Finishes' } as const;
+export async function getStaticPaths() {
+  const all = (await getCollection('guides', (g) => ['learn', 'weaves', 'finishes'].includes(g.data.section)))
+    .sort((a, b) => a.data.order - b.data.order || a.data.short.localeCompare(b.data.short));
+  return all.map((entry) => ({ params: { id: entry.id }, props: { entry, siblings: all.filter((s) => s.data.section === entry.data.section) } }));
+}
+const { entry, siblings } = Astro.props;
+---
+<GuidePage entry={entry} siblings={siblings} base="/learn/" crumb="Learn" groupLabel={LABEL[entry.data.section as keyof typeof LABEL]} />

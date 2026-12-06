@@ -1,0 +1,457 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Arrow from '../components/Arrow.astro';
+import StyleCard from '../components/StyleCard.astro';
+import { site, tel, fromPrice, usd0 } from '../lib/format';
+
+const styles = (await getCollection('styles', (e) => !e.data.hidden)).sort((a, b) => a.data.sort - b.data.sort);
+const shelves = (await getCollection('shelves')).sort((a, b) => a.data.order - b.data.order);
+const N = styles.length;
+const yardsTotal = styles.reduce((t, s) => t + (s.data.stock_yards ?? 0), 0);
+const yardsK = Math.round(yardsTotal / 1000);
+const featured = styles.filter((s) => s.data.featured).sort((a, b) => (a.data.weight_oz ?? 0) - (b.data.weight_oz ?? 0));
+const shelfMeta = shelves.map((sh) => {
+  const list = styles.filter((s) => s.data.shelf === sh.id);
+  const prices = list.map((s) => fromPrice(s.data)).filter((p): p is number => p != null);
+  return { sh, count: list.length, from: prices.length ? Math.min(...prices) : null };
+});
+const decoder = [
+  { k: 'style', label: '7781', title: 'Style number', text: 'An industry-wide code for one exact construction, so a 7781 from any mill is the same cloth.' },
+  { k: 'oz', label: '8.95 oz', title: 'Weight', text: 'Ounces per square yard. Under 2 oz is model and RC cloth, 4 to 10 oz does most boat and mold work, over 12 oz is structural.' },
+  { k: 'weave', label: '8HS', title: 'Weave', text: 'Eight-harness satin: each yarn floats over seven and under one, so it drapes over compound curves.', more: { href: '#weaves', label: 'See the weaves' } },
+  { k: 'finish', label: '497A', title: 'Finish', text: 'The coupling agent on the glass. Silanes like 497A bond to epoxy and polyester; Volan is chrome-based and works with any resin; greige has none.', more: { href: '/learn/finish-codes/', label: 'All 146 finish codes' } },
+  { k: 'width', label: '38"', title: 'Width', text: 'Roll width in inches. The same style often comes in several widths; Steve cuts the length you need.' },
+];
+const weaves = [
+  { k: 'plain', name: 'Plain weave', text: 'Over one, under one. The tightest interlace there is: stable, easy to handle, and the most common cloth on earth.', m: [2, 5, 3], href: '/learn/plain-weave/' },
+  { k: 'twill', name: 'Twill', text: 'Over two, under two, stepping one yarn each row. The diagonal rib drapes better than plain and still holds its shape.', m: [4, 4, 4], href: '/learn/2-x-2-twill/' },
+  { k: 'satin', name: 'Satin', text: 'One yarn floats over seven and dips under one. Long floats fall over compound curves and lay up smooth and strong.', m: [5, 2, 5], href: '/learn/8-harness-satin/' },
+];
+const meters = ['Drape', 'Stability', 'Wet-out'];
+---
+<Base>
+  <Fragment slot="head">
+    <link rel="preload" as="image" href="/media/hero-poster.webp" imagesrcset="/media/hero-poster-sm.webp 800w, /media/hero-poster.webp 1600w" imagesizes="100vw" fetchpriority="high" />
+  </Fragment>
+
+  <!-- 1. Hero -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-top">
+        <div>
+          <p class="eyebrow">Fiberglass cloth mill · {site.location.replace(', USA', '')} · since {site.since.replace('the ', '')}</p>
+          <h1 class="display hero-title">
+            <span class="line"><span>Fiberglass cloth,</span></span>
+            <span class="line"><span>cut to the yard.</span></span>
+          </h1>
+        </div>
+        <div class="hero-side">
+          <p class="lede">{N} styles on the shelf, from half-ounce model cloth to heavy tooling fabric. Tell Steve the style, width, finish and yards; he cuts it and ships it.</p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="/cloth/">Browse the cloth <Arrow /></a>
+            <a class="btn btn-ghost" href="/order/">How ordering works</a>
+          </div>
+        </div>
+      </div>
+      <figure class="hero-media" id="hero-media">
+        <video autoplay muted loop playsinline preload="metadata" poster="/media/hero-poster.webp" width="1600" height="900" aria-hidden="true">
+          <source src="/media/hero.webm" type="video/webm" />
+          <source src="/media/hero.mp4" type="video/mp4" />
+        </video>
+        <figcaption class="vh">Close-up of satin-weave fiberglass cloth catching the light</figcaption>
+        <ul class="chips" aria-label="At a glance">
+          <li>{N} styles</li><li>Free shipping, lower 48</li><li>Cut to order</li>
+        </ul>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 2. Stats -->
+  <section class="section-sm stats" aria-label="Thayercraft in numbers">
+    <div class="wrap">
+      <dl class="stat-grid" data-stagger>
+        <div><dt>styles listed</dt><dd class="num" data-count={N}>{N}</dd></div>
+        <div><dt>yards on the shelf</dt><dd class="num"><span data-count={yardsK}>{yardsK}</span>k</dd></div>
+        <div><dt>customers served</dt><dd class="num">{site.customers}</dd></div>
+        <div><dt>years cutting cloth</dt><dd class="num"><span data-count="45">45</span>+</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 3. Spec decoder -->
+  <section class="section decoder-sec" aria-labelledby="dec-h">
+    <div class="wrap">
+      <div class="decoder reveal">
+        <div class="dec-intro">
+          <p class="eyebrow">How to read a listing</p>
+          <h2 id="dec-h">Five facts tell you everything about a roll.</h2>
+          <p>Fiberglass is sold by the linear yard, never the square yard, and every roll is described by the same five facts. Tap each one.</p>
+        </div>
+        <div class="dec-main">
+          <p class="specimen" role="group" aria-label="Example listing">
+            {decoder.map((d, i) => (
+              <><button type="button" class:list={['chip', { on: i === 0 }]} data-i={i} aria-pressed={i === 0 ? 'true' : 'false'}>{d.label}</button>{i < decoder.length - 1 && <span class="sep" aria-hidden="true">·</span>}</>
+            ))}
+          </p>
+          <div class="def" aria-live="polite">
+            {decoder.map((d, i) => (
+              <div class="def-item" data-i={i} hidden={i !== 0}>
+                <p class="def-title">{d.title}</p>
+                <p>{d.text}</p>
+                {d.more && <a class="arrow-link" href={d.more.href}>{d.more.label} <Arrow /></a>}
+              </div>
+            ))}
+          </div>
+          <form class="calc" aria-labelledby="calc-h" onsubmit="return false">
+            <p id="calc-h" class="calc-h">Compare rolls honestly</p>
+            <div class="calc-row">
+              <label><span>Price $</span><input type="number" name="p" value="95.81" min="0" step="0.01" inputmode="decimal" /></label>
+              <label><span>Yards</span><input type="number" name="y" value="50" min="1" step="1" inputmode="numeric" /></label>
+              <label><span>Width in</span><input type="number" name="w" value="15" min="1" step="1" inputmode="numeric" /></label>
+              <output name="out" aria-live="polite">$0.51 <small>per sq ft</small></output>
+            </div>
+            <p class="meta">Steve's trick for comparing rolls of different sizes: price ÷ (yards × 3 × width ÷ 12).</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Weaves -->
+  <section class="section weaves" id="weaves" aria-labelledby="wv-h">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <p class="eyebrow">The weave</p>
+          <h2 id="wv-h">Three ways to cross a yarn.</h2>
+        </div>
+        <p class="lede">The weave decides how cloth drapes, how stable it is and how fast it wets out.</p>
+      </div>
+      <div class="tabs reveal" role="tablist" aria-label="Weave types">
+        {weaves.map((w, i) => (
+          <button role="tab" type="button" id={`tab-${w.k}`} aria-controls="weave-panel" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-k={w.k}>{w.name}</button>
+        ))}
+      </div>
+      <div class="weave-panel reveal" id="weave-panel" role="tabpanel" aria-labelledby="tab-plain">
+        <div class="weave-vid">
+          <video muted loop playsinline preload="none" poster="/media/weave-plain.webp" width="720" height="720" aria-hidden="true">
+            <source src="/media/weave-plain.webm" type="video/webm" />
+            <source src="/media/weave-plain.mp4" type="video/mp4" />
+          </video>
+        </div>
+        {weaves.map((w, i) => (
+          <div class="weave-copy" data-k={w.k} hidden={i !== 0}>
+            <h3>{w.name}</h3>
+            <p>{w.text}</p>
+            <dl class="meters">
+              {meters.map((m, j) => (
+                <div>
+                  <dt>{m}</dt>
+                  <dd><span class="sr-only">{w.m[j]} out of 5</span>{[1, 2, 3, 4, 5].map((n) => <span aria-hidden="true" class:list={{ f: n <= w.m[j] }} />)}</dd>
+                </div>
+              ))}
+            </dl>
+            <a class="arrow-link" href={w.href}>Read about {w.name.toLowerCase()} <Arrow /></a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Shelves -->
+  <section class="section shelves-sec" aria-labelledby="sh-h">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2 id="sh-h">Find your cloth by the job.</h2>
+        <a class="arrow-link" href="/cloth/">All {N} styles <Arrow /></a>
+      </div>
+      <ul class="bento" role="list" data-stagger>
+        {shelfMeta.map(({ sh, count, from }, i) => (
+          <li class:list={{ big: i === 0 }}>
+            <a class="shelf card-link" href={`/shelves/${sh.id}/`}>
+              <div class="sh-img"><img src={sh.data.image} alt="" width="900" height="900" loading="lazy" decoding="async" /></div>
+              <div class="sh-body">
+                <h3>{sh.data.title}</h3>
+                <p>{sh.data.intro}</p>
+                <p class="meta num">{count} styles{from != null && ` · from ${usd0(from)}`}</p>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 6. Ready to ship -->
+  <section class="section ready" aria-labelledby="rd-h">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <p class="eyebrow">Priced and ready</p>
+          <h2 id="rd-h">Rolls Steve keeps cut and boxed.</h2>
+        </div>
+        <p class="lede">Every price includes UPS ground to the lower 48. Email the line you want and it ships within a day or two.</p>
+      </div>
+      <ul class="card-grid" role="list" data-stagger>
+        {featured.map((e) => <li><StyleCard entry={e} /></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 7. Story -->
+  <section class="story on-dark" aria-labelledby="st-h">
+    <div class="wrap story-grid">
+      <div class="story-img">
+        <img src="/img/warehouse.webp" srcset="/img/warehouse-sm.webp 800w, /img/warehouse.webp 1600w" sizes="(min-width: 900px) 50vw, 100vw" alt="Rows of fiberglass cloth rolls on steel racks inside an old brick mill" width="1600" height="1067" loading="lazy" decoding="async" />
+      </div>
+      <div class="story-copy">
+        <p class="eyebrow">The mill</p>
+        <h2 id="st-h">One man, one very big building, and five thousand customers.</h2>
+        <p>{site.owner} grew up around fiberglass: his father turned surplus cloth into insulation in the 1960s. Steve started reselling rolls in the late 70s, and later bought a vacant mill to hold the inventory.</p>
+        <p>Today it is still mostly Steve. He answers the email, cuts the roll and checks it before it ships, which is why the prices are honest and the descriptions are exact.</p>
+        <div class="isnot">
+          <ul aria-label="Thayercraft is">
+            <li class="h">Thayercraft is</li>
+            <li>A mill outlet with a huge, documented inventory</li>
+            <li>Exact descriptions and real photos of the rolls</li>
+            <li>Same-day answers from the person who cuts the cloth</li>
+            <li>Surplus and first-quality cloth at fair prices</li>
+          </ul>
+          <ul aria-label="Thayercraft is not" class="not">
+            <li class="h">Thayercraft is not</li>
+            <li>A drop-shipper or a reseller of resellers</li>
+            <li>A checkout that guesses at shipping</li>
+            <li>A call centre</li>
+            <li>Square-yard pricing</li>
+          </ul>
+        </div>
+        <a class="arrow-link" href="/about/">Read Steve's story <Arrow /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. How to order -->
+  <section class="section order-sec" aria-labelledby="or-h">
+    <div class="wrap">
+      <div class="sec-head reveal"><h2 id="or-h">Order in one email.</h2></div>
+      <ol class="steps" data-stagger>
+        <li class="card"><span class="n num">01</span><h3>Pick the roll</h3><p>Find the style, width, finish and yards. Small-roll prices include UPS ground to the lower 48.</p></li>
+        <li class="card"><span class="n num">02</span><h3>Email or call Steve</h3><p>He confirms the roll is on the shelf, usually the same business day.</p></li>
+        <li class="card"><span class="n num">03</span><h3>Pay the invoice</h3><p>{site.payment_note}</p></li>
+      </ol>
+      <div class="btn-row order-cta reveal">
+        <a class="btn btn-primary" href="/order/">Start an order request <Arrow /></a>
+        <a class="btn btn-ghost" href={tel()}>Call {site.phone}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Hero */
+  .hero { padding: 132px 0 0; }
+  .hero-top { display: grid; grid-template-columns: 1.35fr 1fr; gap: 40px 64px; align-items: end; padding-bottom: 48px; }
+  .hero-title { margin-top: 24px; }
+  .line { display: block; overflow: hidden; padding-bottom: .06em; margin-bottom: -.06em; }
+  .line > span { display: block; }
+  .hero-side { display: grid; gap: 28px; padding-bottom: 10px; }
+  .hero-media { position: relative; margin: 0; border-radius: var(--r-card); overflow: hidden; aspect-ratio: 16/7; background: #e9e7e3; box-shadow: var(--shadow-card); will-change: transform; }
+  .hero-media video { width: 100%; height: 100%; object-fit: cover; }
+  .chips { position: absolute; left: 20px; bottom: 20px; display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; }
+  .chips li { height: 34px; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 999px; font-size: .8125rem; font-weight: 500; color: var(--ink); background: rgba(255, 255, 255, .74); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+
+  /* Stats */
+  .stats { padding: 80px 0 48px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; border-top: 1px solid var(--line); padding-top: 32px; }
+  .stat-grid div { display: flex; flex-direction: column-reverse; gap: 6px; }
+  .stat-grid dd { font: 300 clamp(2.5rem, 4.4vw, 3.75rem)/1 var(--display); color: var(--ink); letter-spacing: -.03em; }
+  .stat-grid dt { font-size: .875rem; color: var(--stone); }
+
+  /* Decoder */
+  .decoder-sec { padding: 72px 0 120px; }
+  .decoder { display: grid; grid-template-columns: 1fr 1.5fr; gap: 48px 72px; background: var(--snow); border-radius: 32px; padding: clamp(24px, 5vw, 64px); box-shadow: var(--shadow-card); }
+  .dec-intro { display: grid; gap: 20px; align-content: start; }
+  .specimen { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font: 300 clamp(1.75rem, 3.6vw, 3rem)/1.2 var(--display); color: var(--ink); letter-spacing: -.02em; }
+  .chip { position: relative; padding: 4px 2px; min-height: 44px; text-decoration: underline dotted var(--pebble); text-decoration-thickness: 2px; text-underline-offset: 8px; transition: color .25s, text-decoration-color .25s; }
+  .chip:hover { color: var(--rose); }
+  .chip.on { text-decoration: underline solid var(--ink); text-decoration-thickness: 2px; }
+  .chip.on::after { content: ''; position: absolute; right: -4px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--tangerine); }
+  .sep { color: var(--pebble); }
+  .def { margin-top: 28px; min-height: 140px; padding: 24px; border-radius: 16px; background: var(--fog); }
+  .def-item { display: grid; gap: 8px; }
+  .def-title { font: 500 .75rem/1 var(--body); text-transform: uppercase; letter-spacing: .12em; color: var(--stone); }
+  .calc { margin-top: 28px; padding-top: 28px; border-top: 1px solid var(--line); display: grid; gap: 14px; }
+  .calc-h { font-weight: 500; color: var(--ink); }
+  .calc-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 12px; align-items: end; }
+  .calc label { display: grid; gap: 6px; font-size: .8125rem; color: var(--stone); }
+  .calc output { font: 300 2rem/48px var(--display); color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .calc output small { font: 400 .875rem var(--body); color: var(--stone); }
+
+  /* Weaves */
+  .weaves { background: linear-gradient(var(--fog), #f1f1f2); }
+  .tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--snow); box-shadow: var(--shadow-btn); border: 1px solid var(--line); margin-bottom: 32px; }
+  .tabs button { height: 44px; padding: 0 20px; border-radius: 999px; font-size: .9375rem; color: var(--graphite); transition: background-color .3s var(--ease), color .3s; }
+  .tabs button:hover { color: var(--ink); background: rgba(24, 24, 37, .04); }
+  .tabs button[aria-selected='true'] { background: var(--ink); color: #fff; }
+  .weave-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px 72px; align-items: center; }
+  .weave-vid { aspect-ratio: 1; border-radius: var(--r-card); overflow: hidden; background: #f7f7f7; box-shadow: var(--shadow-card); }
+  .weave-vid video { width: 100%; height: 100%; object-fit: cover; transition: opacity .35s var(--ease); }
+  .weave-copy { display: grid; gap: 18px; max-width: 46ch; }
+  .weave-copy h3 { font: 300 clamp(2rem, 3vw, 2.75rem)/1.1 var(--display); letter-spacing: -.02em; }
+  .meters { display: grid; gap: 12px; margin: 8px 0; }
+  .meters div { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 16px; }
+  .meters dt { font-size: .875rem; color: var(--stone); }
+  .meters dd { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; max-width: 220px; }
+  .meters span { height: 6px; border-radius: 3px; background: var(--line-2); }
+  .meters span.f { background: var(--ink); }
+
+  /* Bento */
+  .shelves-sec { padding: 96px 0; }
+  .bento { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .bento li { min-width: 0; }
+  .bento .big { grid-column: span 2; grid-row: span 2; }
+  .shelf { display: flex; flex-direction: column; height: 100%; background: var(--snow); border-radius: var(--r-card); overflow: hidden; box-shadow: var(--shadow-card); }
+  .sh-img { aspect-ratio: 3/2; overflow: hidden; }
+  .big .sh-img { aspect-ratio: auto; flex: 1; min-height: 280px; }
+  .sh-img img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); transition: transform .9s var(--ease); }
+  .shelf:hover .sh-img img { transform: scale(1); }
+  .sh-body { padding: 18px 20px 20px; display: grid; gap: 6px; }
+  .sh-body p:not(.meta) { font-size: .9375rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .big .sh-body h3 { font-size: clamp(1.5rem, 2.2vw, 2rem); font-weight: 300; }
+
+  /* Ready */
+  .ready { background: var(--snow); border-radius: 32px; margin-inline: clamp(0px, 2vw, 24px); }
+  .card-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .ready :global(.sc) { background: var(--fog); box-shadow: none; border: 1px solid var(--line); }
+
+  /* Story */
+  .story { background: var(--slate); color: rgba(255, 255, 255, .78); border-radius: 32px; margin: 120px clamp(0px, 2vw, 24px) 0; padding: 140px 0; overflow: hidden; }
+  .story-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px 80px; align-items: center; }
+  .story-img { border-radius: var(--r-card); overflow: hidden; aspect-ratio: 4/5; }
+  .story-img img { width: 100%; height: 112%; object-fit: cover; will-change: transform; }
+  .story-copy { display: grid; gap: 20px; }
+  .story h2 { color: #fff; }
+  .story .eyebrow { color: rgba(255, 255, 255, .7); }
+  .story .arrow-link { color: #fff; }
+  .story .arrow-link:hover { color: var(--tangerine); }
+  .isnot { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 12px 0; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, .12); }
+  .isnot ul { list-style: none; padding: 0; display: grid; gap: 10px; align-content: start; font-size: .9375rem; }
+  .isnot li:not(.h) { position: relative; padding-left: 24px; }
+  .isnot li:not(.h)::before { content: ''; position: absolute; left: 2px; top: .45em; width: 10px; height: 6px; border-left: 1.5px solid var(--tangerine); border-bottom: 1.5px solid var(--tangerine); transform: rotate(-45deg); }
+  .isnot .not li:not(.h)::before { width: 10px; height: 0; top: .75em; border-left: 0; transform: none; border-color: rgba(255, 255, 255, .5); }
+  .isnot .h { font: 500 .75rem/1 var(--body); text-transform: uppercase; letter-spacing: .12em; color: #fff; margin-bottom: 4px; }
+
+  /* Order */
+  .steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .steps li { display: grid; gap: 12px; align-content: start; padding: 28px; }
+  .steps .n { font: 300 3rem/1 var(--display); color: var(--pebble); letter-spacing: -.03em; margin-bottom: 20px; }
+  .order-cta { margin-top: 32px; }
+
+  @media (max-width: 1023px) {
+    .bento { grid-template-columns: repeat(2, 1fr); }
+    .card-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 899px) {
+    .hero { padding-top: 112px; }
+    .hero-top, .decoder, .weave-panel, .story-grid { grid-template-columns: 1fr; }
+    .hero-media { aspect-ratio: 4/5; }
+    .stat-grid { grid-template-columns: 1fr 1fr; row-gap: 32px; }
+    .steps { grid-template-columns: 1fr; }
+    .story { padding: 96px 0; }
+    .story-img { aspect-ratio: 4/3; }
+  }
+  @media (max-width: 599px) {
+    .bento, .card-grid { grid-template-columns: 1fr; }
+    .bento .big { grid-column: auto; grid-row: auto; }
+    .big .sh-img { aspect-ratio: 3/2; flex: none; min-height: 0; }
+    .calc-row { grid-template-columns: 1fr 1fr 1fr; }
+    .calc output { grid-column: 1 / -1; }
+    .isnot { grid-template-columns: 1fr; }
+    .section { padding: 88px 0; }
+    .chips li:nth-child(3) { display: none; }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const desktop = matchMedia('(min-width: 900px)').matches;
+
+  // Hero
+  const heroVid = document.querySelector<HTMLVideoElement>('.hero-media video')!;
+  if (reduce) { heroVid.removeAttribute('autoplay'); heroVid.pause(); }
+  else {
+    gsap.from('.hero-title .line > span', { yPercent: 110, duration: 1.1, ease: 'power4.out', stagger: 0.12 });
+    gsap.from('.hero-side, .hero .eyebrow', { opacity: 0, y: 16, duration: 0.9, ease: 'power3.out', delay: 0.35 });
+    gsap.from('.hero-media', { opacity: 0, y: 40, duration: 1.2, ease: 'power4.out', delay: 0.2 });
+    if (desktop) {
+      gsap.fromTo('#hero-media', { scale: 0.94, borderRadius: 24 }, { scale: 1, borderRadius: 12, ease: 'none',
+        scrollTrigger: { trigger: '#hero-media', start: 'top 85%', end: 'top 15%', scrub: true } });
+      gsap.fromTo('.story-img img', { yPercent: -6 }, { yPercent: 6, ease: 'none',
+        scrollTrigger: { trigger: '.story', start: 'top bottom', end: 'bottom top', scrub: true } });
+    }
+    // Count-ups
+    document.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
+      const end = +el.dataset.count!; const o = { v: 0 };
+      gsap.to(o, { v: end, duration: 1.4, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+        onStart: () => (el.textContent = '0'), onUpdate: () => (el.textContent = Math.round(o.v).toLocaleString('en-US')) });
+    });
+  }
+
+  // Decoder
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('.chip')];
+  const defs = [...document.querySelectorAll<HTMLElement>('.def-item')];
+  const activate = (i: number) => {
+    chips.forEach((c, j) => { c.classList.toggle('on', i === j); c.setAttribute('aria-pressed', String(i === j)); });
+    defs.forEach((d, j) => (d.hidden = i !== j));
+  };
+  chips.forEach((c, i) => { c.addEventListener('click', () => activate(i)); c.addEventListener('mouseenter', () => activate(i)); c.addEventListener('focus', () => activate(i)); });
+
+  // Calculator
+  const calc = document.querySelector<HTMLFormElement>('.calc')!;
+  const calcOut = () => {
+    const p = +calc.p.value, y = +calc.y.value, w = +calc.w.value;
+    const v = y > 0 && w > 0 ? p / (y * 3 * (w / 12)) : 0;
+    calc.out.innerHTML = `$${v.toFixed(2)} <small>per sq ft</small>`;
+  };
+  calc.addEventListener('input', calcOut); calcOut();
+
+  // Weave tabs
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+  const copies = [...document.querySelectorAll<HTMLElement>('.weave-copy')];
+  const panel = document.getElementById('weave-panel')!;
+  const wv = panel.querySelector('video')!;
+  let inView = false;
+  const select = (t: HTMLButtonElement, focus = false) => {
+    const k = t.dataset.k!;
+    tabs.forEach((x) => { const on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; });
+    panel.setAttribute('aria-labelledby', t.id);
+    copies.forEach((c) => (c.hidden = c.dataset.k !== k));
+    if (!reduce) gsap.fromTo(copies.find((c) => c.dataset.k === k)!, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' });
+    wv.style.opacity = '0';
+    setTimeout(() => {
+      wv.poster = `/media/weave-${k}.webp`;
+      const [webm, mp4] = wv.querySelectorAll('source');
+      webm.src = `/media/weave-${k}.webm`; mp4.src = `/media/weave-${k}.mp4`;
+      wv.load(); if (inView && !reduce) wv.play().catch(() => {});
+      wv.style.opacity = '1';
+    }, reduce ? 0 : 200);
+    if (focus) t.focus();
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(t));
+    t.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (e.key === 'Home') select(tabs[0], true);
+      else if (e.key === 'End') select(tabs[tabs.length - 1], true);
+      else if (d) select(tabs[(i + d + tabs.length) % tabs.length], true);
+    });
+  });
+  if (!reduce) new IntersectionObserver(([en]) => {
+    inView = en.isIntersecting;
+    if (inView) wv.play().catch(() => {}); else wv.pause();
+  }, { threshold: 0.35 }).observe(wv);
+</script>

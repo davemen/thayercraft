@@ -1,0 +1,41 @@
+---
+import Status from './Status.astro';
+import { fromPrice, usd, texFor } from '../lib/format';
+const { entry } = Astro.props;
+const d = entry.data;
+const from = fromPrice(d);
+const line = from != null ? d.prices.find((p: any) => p.usd === from) : null;
+const photo = d.photos[0];
+---
+<a class="sc card-link" href={`/cloth/${entry.id}/`}>
+  <div class="media">
+    {photo ? (
+      <img src={photo.src} alt="" width={photo.width ?? 362} height={photo.height ?? 272} loading="lazy" decoding="async" />
+    ) : (
+      <div class="tile" style={`--tex:url(${texFor(d.weave)})`}><span>{d.style}</span></div>
+    )}
+  </div>
+  <div class="body">
+    <div class="row"><Status status={d.status} />{d.weight_oz != null && <span class="meta num">{d.weight_oz} oz</span>}</div>
+    <h3>Style {d.style}</h3>
+    {d.summary && <p class="sum">{d.summary}</p>}
+    <p class="price">
+      {from != null ? (<><strong>from {usd(from)}</strong>{line?.yards && <span> / {line.yards} yd</span>}</>) : <span>Price on request</span>}
+    </p>
+  </div>
+</a>
+<style>
+  .sc { display: flex; flex-direction: column; background: var(--snow); border-radius: var(--r-card); overflow: hidden; box-shadow: var(--shadow-card); height: 100%; }
+  .media { aspect-ratio: 4/3; overflow: hidden; background: var(--fog); }
+  .media img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease); }
+  .sc:hover .media img { transform: scale(1.04); }
+  .tile { position: relative; height: 100%; display: grid; place-items: center; background: #f1f1f3; }
+  .tile::before { content: ''; position: absolute; inset: 0; background: var(--tex) center/cover; opacity: .16; transition: opacity .6s var(--ease), transform .9s var(--ease); }
+  .sc:hover .tile::before { opacity: .26; transform: scale(1.04); }
+  .tile span { position: relative; font: 300 clamp(3rem, 6vw, 4.5rem)/1 var(--display); color: var(--ink); letter-spacing: -.03em; }
+  .body { padding: 20px 22px 22px; display: grid; gap: 8px; flex: 1; align-content: start; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .sum { font-size: .9375rem; color: var(--graphite); }
+  .price { margin-top: auto; padding-top: 8px; font-size: .9375rem; color: var(--stone); font-variant-numeric: tabular-nums; }
+  .price strong { color: var(--ink); font-weight: 500; }
+</style>

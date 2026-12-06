@@ -1,0 +1,146 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Status from '../../components/Status.astro';
+import StyleCard from '../../components/StyleCard.astro';
+import PriceTable from '../../components/PriceTable.astro';
+import Photos from '../../components/Photos.astro';
+import Arrow from '../../components/Arrow.astro';
+import { mailto, tel, site, yards } from '../../lib/format';
+
+export async function getStaticPaths() {
+  const styles = await getCollection('styles', (e) => !e.data.hidden);
+  return styles.map((entry) => ({ params: { id: entry.id }, props: { entry, all: styles } }));
+}
+const { entry, all } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const shelf = (await getCollection('shelves')).find((s) => s.id === d.shelf)!;
+const related = all
+  .filter((s) => s.data.shelf === d.shelf && s.id !== entry.id)
+  .sort((a, b) => Math.abs((a.data.weight_oz ?? 50) - (d.weight_oz ?? 50)) - Math.abs((b.data.weight_oz ?? 50) - (d.weight_oz ?? 50)))
+  .slice(0, 4);
+const headlineAdds = d.headline && !/^style\s+\S+\s*$/i.test(d.headline) && d.headline !== d.name;
+const specs = [
+  ['Weight', d.weight_oz != null ? `${d.weight_oz} oz / sq yd` : ''],
+  ['Weave', d.weave],
+  ['Fiber', d.kind],
+  ['Finish', d.finish],
+  ['Widths', d.widths_in ? `${d.widths_in}${/["in]/.test(d.widths_in) ? '' : ' in'}` : ''],
+  ['Construction', d.spec],
+].filter(([, v]) => v);
+const desc = `Style ${d.style} fiberglass cloth${d.summary ? ': ' + d.summary : ''}. ${d.prices.length ? 'Priced rolls with free UPS ground shipping.' : 'Cut to order; ask Steve for a quote.'}`;
+const url = new URL(`/cloth/${entry.id}/`, Astro.site).href;
+const avail = d.status === 'in_stock' || d.status === 'low' ? 'https://schema.org/InStock' : d.status === 'sold_out' ? 'https://schema.org/OutOfStock' : 'https://schema.org/PreOrder';
+const ld = [
+  {
+    '@context': 'https://schema.org', '@type': 'Product', name: `Style ${d.style} fiberglass cloth`, sku: d.style, description: desc,
+    brand: { '@type': 'Brand', name: 'Thayercraft' }, ...(d.photos[0] ? { image: new URL(d.photos[0].src, Astro.site).href } : {}),
+    ...(d.prices.length ? { offers: d.prices.map((p) => ({ '@type': 'Offer', name: p.label, price: p.usd.toFixed(2), priceCurrency: 'USD', availability: avail, url })) } : {}),
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Cloth', item: new URL('/cloth/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: shelf.data.title, item: new URL(`/shelves/${shelf.id}/`, Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: `Style ${d.style}`, item: url },
+    ],
+  },
+];
+---
+<Base title={`Style ${d.style} fiberglass cloth`} description={desc} image={d.photos[0]?.src}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
+  <div class="wrap detail">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol>
+      <li><a href="/cloth/">Cloth</a></li><li><a href={`/shelves/${shelf.id}/`}>{shelf.data.title}</a></li><li aria-current="page">Style {d.style}</li>
+    </ol></nav>
+
+    <div class="grid">
+      <div class="main">
+        <header class="head">
+          <p class="eyebrow">{shelf.data.title}</p>
+          <h1>Style {d.style}</h1>
+          {(d.summary || headlineAdds) && <p class="lede">{headlineAdds ? d.headline : d.summary}</p>}
+        </header>
+
+        <dl class="specs card">
+          {specs.map(([k, v]) => (<div class:list={{ wide: k === 'Construction' }}><dt>{k}</dt><dd class:list={{ mono: k === 'Construction' }}>{v}</dd></div>))}
+          <div class="wide"><dt>Stock</dt><dd class="stock">{d.stock_yards != null && <span class="num">{yards(d.stock_yards)}</span>}<Status status={d.status} />{d.stock_note && <span class="meta">{d.stock_note}</span>}</dd></div>
+        </dl>
+
+        <div class="prose desc"><Content /></div>
+
+        {d.photos.length > 0 && (
+          <section class="ph" aria-labelledby="ph-h">
+            <h2 id="ph-h" class="h-sm">Photos of this cloth</h2>
+            <Photos photos={d.photos} label={`Photos of style ${d.style}`} />
+          </section>
+        )}
+      </div>
+
+      <aside class="side" aria-label="Order this style">
+        <div class="order card">
+          {d.prices.length > 0 ? (
+            <>
+              <p class="o-h">Priced rolls</p>
+              <p class="meta">Includes UPS ground to the lower 48. Tap Request to email Steve with the line filled in.</p>
+              <PriceTable entry={entry} />
+              <a class="arrow-link more" href={`/order/?style=${encodeURIComponent(d.style)}`}>Need a different length or width? <Arrow /></a>
+            </>
+          ) : (
+            <>
+              <p class="o-h">Cut to order</p>
+              <p>Tell Steve the width and yards you need and he'll quote it, usually the same business day.</p>
+              <div class="btn-row">
+                <a class="btn btn-primary" href={mailto(`Quote request: Style ${d.style}`, `Hi Steve,\n\nCould you quote style ${d.style}?\nWidth: \nYards: \nShip to (ZIP): \n\nThanks`)}>Ask for a quote <Arrow /></a>
+                <a class="btn btn-ghost" href={tel()}>{site.phone}</a>
+              </div>
+            </>
+          )}
+        </div>
+      </aside>
+    </div>
+
+    {related.length > 0 && (
+      <section class="related" aria-labelledby="rel-h">
+        <div class="sec-head"><h2 id="rel-h">More from {shelf.data.title.toLowerCase()}</h2><a class="arrow-link" href={`/shelves/${shelf.id}/`}>The whole shelf <Arrow /></a></div>
+        <ul class="rel-grid" role="list" data-stagger>{related.map((r) => <li><StyleCard entry={r} /></li>)}</ul>
+      </section>
+    )}
+  </div>
+</Base>
+
+<style>
+  .detail { padding-top: 120px; padding-bottom: 96px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px 64px; margin-top: 28px; align-items: start; }
+  .head { display: grid; gap: 16px; margin-bottom: 36px; }
+  .head h1 { font-size: clamp(3rem, 7vw, 5.5rem); letter-spacing: -.03em; }
+  .specs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; padding: 8px 28px; }
+  .specs div { padding: 16px 0; border-top: 1px solid var(--line); display: grid; gap: 4px; }
+  .specs div:nth-child(-n+2) { border-top: 0; }
+  .specs .wide { grid-column: 1 / -1; }
+  .specs dt { font-size: .8125rem; color: var(--stone); }
+  .specs dd { color: var(--ink); }
+  .mono { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: .875rem; }
+  .stock { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .desc { margin-top: 48px; }
+  .ph { margin-top: 56px; }
+  .h-sm { font-size: 1.5rem; margin-bottom: 20px; }
+  .side { position: sticky; top: 100px; }
+  .order { padding: 28px; display: grid; gap: 12px; }
+  .o-h { font: 400 1.5rem/1.2 var(--display); color: var(--ink); }
+  .more { font-size: .9375rem; }
+  .related { margin-top: 120px; }
+  .rel-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  @media (max-width: 1023px) { .rel-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 899px) {
+    .grid { grid-template-columns: 1fr; }
+    .side { position: static; order: -1; }
+    .main { display: contents; }
+    .head { order: -2; margin-bottom: 0; }
+  }
+  @media (max-width: 520px) {
+    .specs { grid-template-columns: 1fr; padding: 4px 20px; }
+    .specs div:nth-child(2) { border-top: 1px solid var(--line); }
+    .rel-grid { grid-template-columns: 1fr; }
+  }
+</style>

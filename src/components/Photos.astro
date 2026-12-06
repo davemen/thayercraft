@@ -1,0 +1,14 @@
+---
+const { photos, label = 'Photos' } = Astro.props as { photos: { src: string; alt: string; width?: number; height?: number }[]; label?: string };
+---
+{photos.length > 0 && (
+  <ul class="photos" aria-label={label} role="list" style="list-style:none;padding:0">
+    {photos.map((p) => (
+      <li>
+        <button type="button" data-full={p.src} data-alt={p.alt} data-w={p.width ?? 362} data-h={p.height ?? 272} aria-label={`Enlarge photo: ${p.alt || 'cloth'}`}>
+          <img src={p.src} alt={p.alt} width={p.width ?? 362} height={p.height ?? 272} loading="lazy" decoding="async" />
+        </button>
+      </li>
+    ))}
+  </ul>
+)}

@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import Arrow from '../components/Arrow.astro';
+---
+<Base title="Page not found" description="This page has moved or never existed. Browse the fiberglass cloth or search by style number.">
+  <section class="wrap nf">
+    <div class="box">
+      <div class="tex" aria-hidden="true"></div>
+      <p class="eyebrow">404</p>
+      <h1>This roll isn't on the shelf.</h1>
+      <p class="lede">The page you were after has moved or never existed. The old site's pages now live here under new addresses.</p>
+      <form class="find" action="/cloth/" method="get" role="search">
+        <label class="vh" for="nfq">Search the cloth</label>
+        <input id="nfq" type="search" name="q" placeholder="Style number, like 7781" />
+        <button class="btn btn-dark" type="submit">Search</button>
+      </form>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="/cloth/">Browse the cloth <Arrow /></a>
+        <a class="btn btn-ghost" href="/">Go home</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { padding-top: 120px; padding-bottom: 96px; }
+  .box { position: relative; overflow: hidden; isolation: isolate; border-radius: 32px; background: var(--snow); box-shadow: var(--shadow-card); padding: clamp(48px, 9vw, 120px) clamp(24px, 6vw, 96px); display: grid; justify-items: center; text-align: center; gap: 24px; }
+  .tex { position: absolute; inset: 0; z-index: -1; background: url(/img/tex-plain.webp) center / 420px; opacity: .08; }
+  h1 { font-size: clamp(2.5rem, 7vw, 5.5rem); letter-spacing: -.035em; line-height: .98; max-width: 14ch; }
+  .lede { max-width: 52ch; }
+  .find { display: flex; gap: 8px; width: min(100%, 440px); margin-top: 8px; }
+  .find input { flex: 1; min-width: 0; }
+  .btn-row { justify-content: center; }
+</style>

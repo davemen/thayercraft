@@ -1,0 +1,110 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Arrow from '../components/Arrow.astro';
+import { site, tel } from '../lib/format';
+const styles = (await getCollection('styles', (e) => !e.data.hidden)).map((s) => s.data.style).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+const steps = [
+  ['Pick a style', 'Find it in the table, or tell Steve the job and he will point you at one.'],
+  ['Send the request', 'Style, width, finish and yards. This page writes the email for you.'],
+  ['Pay and it ships', 'Steve confirms stock and the total, then cuts and ships the roll.'],
+];
+---
+<Base title="Order a roll" description={`How to order fiberglass cloth from ${site.business}: send the style, width and yards and ${site.owner.split(' ')[0]} replies with stock and a total.`}>
+  <div class="wrap order">
+    <header class="head">
+      <p class="eyebrow">Order</p>
+      <h1 class="reveal">Order a roll.</h1>
+      <p class="lede reveal">{site.order_note}</p>
+    </header>
+
+    <div class="grid">
+      <div class="info">
+        <ol class="steps" role="list">
+          {steps.map(([t, b], i) => <li><span class="n">0{i + 1}</span><div><h2>{t}</h2><p>{b}</p></div></li>)}
+        </ol>
+        <div class="notes">
+          <div class="card note"><h2>Shipping</h2><p>{site.shipping_note}</p></div>
+          <div class="card note"><h2>Payment</h2><p>{site.payment_note}</p></div>
+        </div>
+        <div class="contact">
+          <a class="btn btn-ghost" href={`mailto:${site.email}`}>{site.email}</a>
+          <a class="btn btn-ghost" href={tel()}>{site.phone}</a>
+          <p class="meta">Visits by appointment. {site.location}.</p>
+        </div>
+      </div>
+
+      <form class="card composer" id="composer" novalidate data-to={site.email}>
+        <h2 class="c-h">Order request</h2>
+        <div class="row">
+          <label>Style <span class="req" aria-hidden="true">*</span>
+            <input name="style" list="styles" required autocomplete="off" placeholder="e.g. 7781" aria-describedby="style-err" />
+          </label>
+          <p class="err" id="style-err" hidden>Which style? Pick one from the list or type the number.</p>
+        </div>
+        <datalist id="styles">{styles.map((s) => <option value={s} />)}</datalist>
+        <div class="two">
+          <label>Width (inches)<input name="width" inputmode="decimal" placeholder="e.g. 38" /></label>
+          <label>Yards<input name="yards" type="number" min="1" inputmode="numeric" placeholder="e.g. 10" /></label>
+        </div>
+        <label>Finish<input name="finish" placeholder="e.g. Volan, 497A, or not sure" /></label>
+        <div class="two">
+          <label>ZIP code<input name="zip" inputmode="numeric" autocomplete="postal-code" /></label>
+          <label>Your name<input name="name" autocomplete="name" /></label>
+        </div>
+        <label>Notes<textarea name="notes" rows="4" placeholder="What is the job? Any deadline?"></textarea></label>
+        <button class="btn btn-primary submit" type="submit">Write the email <Arrow /></button>
+        <p class="meta">Opens your email app with everything filled in. Prefer the phone? Call <a href={tel()}>{site.phone}</a>.</p>
+      </form>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .order { padding-top: 148px; padding-bottom: 120px; }
+  .head { display: grid; gap: 20px; max-width: 760px; }
+  .head h1 { font-size: clamp(3rem, 7vw, 6rem); letter-spacing: -.035em; line-height: .95; }
+  .grid { display: grid; grid-template-columns: 1fr minmax(0, 520px); gap: 64px; margin-top: 72px; align-items: start; }
+  .steps { list-style: none; padding: 0; display: grid; gap: 0; }
+  .steps li { display: grid; grid-template-columns: 56px 1fr; gap: 16px; padding: 24px 0; border-top: 1px solid var(--line); }
+  .steps li:first-child { border-top: 0; padding-top: 0; }
+  .n { font: 300 1.75rem/1 var(--display); color: var(--tangerine-ink); font-variant-numeric: tabular-nums; }
+  .steps h2 { font-size: 1.375rem; margin-bottom: 6px; }
+  .steps p { color: var(--graphite); }
+  .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 32px; }
+  .note { padding: 24px; display: grid; gap: 8px; align-content: start; }
+  .note h2 { font-size: 1.125rem; }
+  .note p { color: var(--graphite); font-size: .9375rem; }
+  .contact { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 24px; }
+  .contact .meta { width: 100%; margin-top: 4px; }
+  .composer { padding: 32px; display: grid; gap: 18px; position: sticky; top: 100px; }
+  .c-h { font-size: 1.75rem; }
+  label { display: grid; gap: 8px; font-size: .875rem; font-weight: 500; color: var(--ink); }
+  .req { color: var(--tangerine); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .err { color: #b4232c; font-size: .875rem; margin-top: 6px; }
+  .submit { justify-self: start; margin-top: 4px; }
+  .composer .meta a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } .composer { position: static; order: -1; } }
+  @media (max-width: 520px) { .notes, .two { grid-template-columns: 1fr; } .composer { padding: 24px 20px; } .submit { justify-self: stretch; } }
+</style>
+
+<script>
+  const f = document.getElementById('composer') as HTMLFormElement;
+  const err = document.getElementById('style-err')!;
+  const p = new URLSearchParams(location.search);
+  for (const k of ['style', 'width', 'finish', 'yards']) { const v = p.get(k); if (v) (f.elements.namedItem(k) as HTMLInputElement).value = v; }
+  f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const g = (k: string) => ((f.elements.namedItem(k) as HTMLInputElement).value || '').trim();
+    const style = f.elements.namedItem('style') as HTMLInputElement;
+    if (!g('style')) { err.hidden = false; style.setAttribute('aria-invalid', 'true'); style.focus(); return; }
+    err.hidden = true; style.removeAttribute('aria-invalid');
+    const w = g('width'), y = g('yards');
+    const subject = `Roll request: ${g('style')} ${w ? w.replace(/"$/, '') + '"' : ''} ${g('finish')} ${y ? y + ' yd' : ''}`.replace(/\s+/g, ' ').trim();
+    const lines = [['Style', g('style')], ['Width', w ? w + ' in' : ''], ['Finish', g('finish')], ['Yards', y], ['Ship to ZIP', g('zip')], ['Name', g('name')], ['Notes', g('notes')]]
+      .filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
+    const body = `Hi Steve,\n\nI'd like to order:\n${lines.join('\n')}\n\nThanks`;
+    location.href = `mailto:${f.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  });
+</script>

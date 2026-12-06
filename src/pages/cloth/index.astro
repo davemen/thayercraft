@@ -1,0 +1,167 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Status from '../../components/Status.astro';
+import { fromPrice, usd, statusLabel } from '../../lib/format';
+
+const styles = (await getCollection('styles', (e) => !e.data.hidden)).sort(
+  (a, b) => (a.data.weight_oz ?? 999) - (b.data.weight_oz ?? 999) || a.data.sort - b.data.sort,
+);
+const shelves = (await getCollection('shelves')).sort((a, b) => a.data.order - b.data.order);
+const shelfTitle = Object.fromEntries(shelves.map((s) => [s.id, s.data.title]));
+const weaves = [...new Set(styles.map((s) => s.data.weave).filter(Boolean))].sort();
+const N = styles.length;
+const styleNum = (s: string) => parseInt(s.replace(/\D/g, '') || '0', 10);
+---
+<Base title="All fiberglass cloth" description={`Browse all ${N} fiberglass cloth styles: filter by weave, weight and job, see stock and prices, and email for a roll cut to the yard.`}>
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">The inventory</p>
+      <h1 class="reveal">All the cloth</h1>
+      <p class="lede reveal">{N} styles in stock or on call. Filter by job, weave or weight, or type a style number.</p>
+    </div>
+  </section>
+
+  <div class="filters-shell">
+    <div class="wrap">
+      <form class="filters" role="search" aria-label="Filter cloth" onsubmit="return false">
+        <label class="f-search"><span class="vh">Search</span>
+          <input type="search" name="q" placeholder="Style number or keyword" autocomplete="off" />
+        </label>
+        <label><span class="vh">Shelf</span>
+          <select name="shelf"><option value="">All jobs</option>{shelves.map((s) => <option value={s.id}>{s.data.title}</option>)}</select>
+        </label>
+        <label><span class="vh">Weave</span>
+          <select name="weave"><option value="">All weaves</option>{weaves.map((w) => <option value={w}>{w}</option>)}</select>
+        </label>
+        <label><span class="vh">Weight</span>
+          <select name="wt">
+            <option value="">Any weight</option><option value="0-2">Under 2 oz</option><option value="2-4.5">2 to 4.5 oz</option>
+            <option value="4.5-9">4.5 to 9 oz</option><option value="9-999">9 oz and up</option>
+          </select>
+        </label>
+        <label><span class="vh">Sort</span>
+          <select name="sort"><option value="oz">Sort by weight</option><option value="style">Sort by style number</option><option value="stock">Sort by stock</option></select>
+        </label>
+        <label class="toggle"><input type="checkbox" name="priced" /> <span>Priced rolls only</span></label>
+      </form>
+    </div>
+  </div>
+
+  <section class="wrap results-sec" aria-label="Results">
+    <p class="count" aria-live="polite" id="count">Showing {N} of {N}</p>
+    <div class="table" role="table" aria-describedby="count">
+      <div class="thead" role="row">
+        <span role="columnheader">Style</span><span role="columnheader">Weight</span><span role="columnheader">Weave</span>
+        <span role="columnheader">Finish</span><span role="columnheader">Stock</span><span role="columnheader" class="r">From</span>
+      </div>
+      <div class="tbody" id="rows">
+        {styles.map((s) => {
+          const d = s.data; const from = fromPrice(d);
+          const text = [d.style, d.name, d.headline, d.summary, d.weave, d.finish, d.kind, d.spec, shelfTitle[d.shelf]].join(' ').toLowerCase();
+          return (
+            <div class="tr" role="row" data-shelf={d.shelf} data-weave={d.weave} data-oz={d.weight_oz ?? ''} data-priced={from != null ? '1' : ''}
+              data-text={text} data-num={styleNum(d.style)} data-stock={d.stock_yards ?? -1}>
+              <span role="cell" class="c-style"><a href={`/cloth/${s.id}/`}>{d.style}</a><span class="kind">{d.kind !== 'E-Glass' ? d.kind : shelfTitle[d.shelf]}</span></span>
+              <span role="cell" class="c-oz num">{d.weight_oz != null ? `${d.weight_oz} oz` : '·'}</span>
+              <span role="cell" class="c-weave">{d.weave || '·'}</span>
+              <span role="cell" class="c-fin">{d.finish || '·'}</span>
+              <span role="cell" class="c-stock">
+                {d.stock_yards != null && <span class="num">{d.stock_yards.toLocaleString('en-US')} yd</span>}
+                <Status status={d.status} />
+              </span>
+              <span role="cell" class="c-from num r">{from != null ? usd(from) : <span class="ask">Ask</span>}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+    <div class="empty" id="empty" hidden>
+      <p>No cloth matches those filters.</p>
+      <button class="btn btn-ghost" type="button" id="clear">Clear filters</button>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-head { padding-bottom: 40px; }
+  .filters-shell { position: sticky; top: 84px; z-index: 20; padding: 10px 0; }
+  .filters { display: flex; gap: 8px; padding: 8px; border-radius: 20px; background: rgba(255, 255, 255, .82); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--line); box-shadow: var(--shadow-card); overflow-x: auto; scrollbar-width: none; }
+  .filters label { flex: 0 0 auto; }
+  .filters select { width: auto; min-width: 140px; }
+  .f-search { flex: 1 1 240px !important; min-width: 200px; }
+  .toggle { display: inline-flex; align-items: center; gap: 10px; padding: 0 14px; min-height: 48px; border-radius: var(--r-sm); border: 1px solid var(--line-2); background: var(--snow); font-size: .9375rem; color: var(--ink); cursor: pointer; white-space: nowrap; }
+  .toggle:hover { border-color: rgba(24, 24, 37, .28); }
+  .toggle input { width: 18px; height: 18px; accent-color: var(--tangerine); }
+  .results-sec { padding-top: 24px; padding-bottom: 120px; }
+  .count { font-size: .875rem; color: var(--stone); margin-bottom: 12px; }
+  .table { background: var(--snow); border-radius: var(--r-card); box-shadow: var(--shadow-card); overflow: hidden; }
+  .thead, .tr { display: grid; grid-template-columns: 1.3fr .7fr 1.1fr 1fr 1.3fr .7fr; gap: 16px; align-items: center; padding: 0 24px; }
+  .thead { height: 48px; font: 500 .75rem/1 var(--body); text-transform: uppercase; letter-spacing: .1em; color: var(--stone); border-bottom: 1px solid var(--line); }
+  .tr { position: relative; min-height: 64px; border-top: 1px solid var(--line); transition: background-color .2s; font-size: .9375rem; }
+  .tr:first-child { border-top: 0; }
+  .tr:hover { background: #fafafa; }
+  .tr:hover .c-style a { color: var(--rose); }
+  .tr[hidden] { display: none; }
+  .c-style { display: grid; gap: 2px; }
+  .c-style a { font: 400 1.125rem/1.2 var(--display); color: var(--ink); transition: color .2s; display: inline-block; padding-block: 4px; margin-block: -4px; }
+  .c-style a::after { content: ''; position: absolute; inset: 0; }
+  .c-style a:focus-visible { outline: none; }
+  .c-style a:focus-visible::after { outline: 2px solid var(--ink); outline-offset: -3px; border-radius: 4px; }
+  .kind { font-size: .75rem; color: var(--stone); }
+  .c-fin { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .c-stock { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .r { text-align: right; justify-self: end; }
+  .c-from { color: var(--ink); font-weight: 500; }
+  .ask { color: var(--stone); font-weight: 400; }
+  .empty { padding: 64px 24px; text-align: center; display: grid; gap: 16px; justify-items: center; }
+  @media (max-width: 899px) {
+    .filters-shell { top: 76px; }
+    .thead { display: none; }
+    .tr { grid-template-columns: 1fr auto; grid-template-areas: 'style from' 'meta meta' 'stock stock'; gap: 6px 12px; padding: 16px 18px; }
+    .c-style { grid-area: style; } .c-from { grid-area: from; }
+    .c-oz, .c-weave, .c-fin { display: inline; font-size: .875rem; color: var(--graphite); }
+    .c-oz { grid-area: meta; }
+    .c-weave, .c-fin { display: none; }
+    .c-stock { grid-area: stock; }
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('.filters')!;
+  const tbody = document.getElementById('rows')!;
+  const rows = [...tbody.querySelectorAll<HTMLElement>('.tr')];
+  const count = document.getElementById('count')!;
+  const empty = document.getElementById('empty')!;
+  const total = rows.length;
+  const params = new URLSearchParams(location.search);
+  for (const [k, v] of params) {
+    const el = form.elements.namedItem(k) as HTMLInputElement | null;
+    if (!el) continue;
+    if (el.type === 'checkbox') el.checked = v === '1'; else el.value = v;
+  }
+  function apply() {
+    const q = form.q.value.trim().toLowerCase();
+    const shelf = form.shelf.value, weave = form.weave.value, wt = form.wt.value, priced = form.priced.checked, sort = form.sort.value;
+    const [lo, hi] = wt ? wt.split('-').map(Number) : [0, 0];
+    let shown = 0;
+    for (const r of rows) {
+      const d = r.dataset; const oz = d.oz ? +d.oz : NaN;
+      const ok = (!q || d.text!.includes(q)) && (!shelf || d.shelf === shelf) && (!weave || d.weave === weave)
+        && (!wt || (oz >= lo && oz < hi)) && (!priced || d.priced === '1');
+      r.hidden = !ok; if (ok) shown++;
+    }
+    const key = (r: HTMLElement) => sort === 'style' ? +r.dataset.num! : sort === 'stock' ? -(+r.dataset.stock!) : (r.dataset.oz ? +r.dataset.oz : 999);
+    rows.sort((a, b) => key(a) - key(b)).forEach((r) => tbody.appendChild(r));
+    count.textContent = `Showing ${shown} of ${total}`;
+    empty.hidden = shown > 0;
+    const p = new URLSearchParams();
+    if (q) p.set('q', form.q.value.trim()); if (shelf) p.set('shelf', shelf); if (weave) p.set('weave', weave);
+    if (wt) p.set('wt', wt); if (priced) p.set('priced', '1'); if (sort !== 'oz') p.set('sort', sort);
+    history.replaceState(null, '', p.toString() ? `?${p}` : location.pathname);
+  }
+  form.addEventListener('input', apply);
+  form.addEventListener('change', apply);
+  document.getElementById('clear')!.addEventListener('click', () => { form.reset(); apply(); form.q.focus(); });
+  apply();
+</script>

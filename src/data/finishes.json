@@ -1,0 +1,588 @@
+{
+  "finishes": [
+    {
+      "code": "161",
+      "description": "Vinyl based silane for polyester resins"
+    },
+    {
+      "code": "208",
+      "description": "Similar to 608A but pigmented red to indicate non-asbestos material (insulation)"
+    },
+    {
+      "code": "231",
+      "description": "PVC weaveset for scrim fabric"
+    },
+    {
+      "code": "236",
+      "description": "PVC tie coat used in mastic reinforcement"
+    },
+    {
+      "code": "252",
+      "description": "Acrylic weaveset for scrim fabrics"
+    },
+    {
+      "code": "261",
+      "description": "White flame-retardant paint-like finish for navy board and acoustical fabrics."
+    },
+    {
+      "code": "263",
+      "description": "Acrylic weaveset designed for easy, consistent slitting."
+    },
+    {
+      "code": "271",
+      "description": "PVAc acrylic co-ploymer white weaveset used mainly in roofing."
+    },
+    {
+      "code": "272",
+      "description": "Same as 271 but black."
+    },
+    {
+      "code": "273",
+      "description": "Same as 271 but yellow."
+    },
+    {
+      "code": "274",
+      "description": "Firm hand, low-smoking, flame-resistant, acrylic weaveset."
+    },
+    {
+      "code": "318",
+      "description": "Low toxic, low smoking, high reflective, pre-painted white ceiling board finish."
+    },
+    {
+      "code": "373",
+      "description": "Chemical resistance of polymer/PTFE (filtration)"
+    },
+    {
+      "code": "422",
+      "description": "White PVC/Acrylic weaveset for laminated window shades."
+    },
+    {
+      "code": "445",
+      "description": "Alkali resistant finish for cement reinforcement."
+    },
+    {
+      "code": "460",
+      "description": "For Epoxy resin and phenolic (Aerospace market)"
+    },
+    {
+      "code": "482",
+      "description": "Graphite finish on tubular fabric used for aluminum fabrication."
+    },
+    {
+      "code": "495",
+      "description": "Heat cleaned"
+    },
+    {
+      "code": "501",
+      "description": "Thermal cleaning finish, designed for silicone laminations (formerly called 112) used with styles 104 and 106. Fabrics is normally white in color."
+    },
+    {
+      "code": "504",
+      "description": "Volan chrome complex finish for Polyester and Epoxy resins (.03-.06% chrome) LPR & Aerospace market."
+    },
+    {
+      "code": "504A",
+      "description": "Volan finish with .06-.10% chrome for Epoxy and Polyester resins."
+    },
+    {
+      "code": "514",
+      "description": "Silicone. For HPL, electrical and Aerospace applications. Neutral PH and recommended for Silicone laminations."
+    },
+    {
+      "code": "515",
+      "description": "Continuous heat cleaning."
+    },
+    {
+      "code": "516",
+      "description": "Melamine. Compatible with Phenolic. For HPL and electrical applications. Silane finish over thermal cleaned fabric. For Melamine laminations"
+    },
+    {
+      "code": "517",
+      "description": "Continuous heat cleaning. (formerly 210) usually tan in color."
+    },
+    {
+      "code": "537",
+      "description": "Silicone finish. Used in HPL, electrical and Aerospace applications. Thermal cleaning finish designed for Silicone laminates (white in color)"
+    },
+    {
+      "code": "538",
+      "description": "A-1100 amino silane plus glycerine for good wet-out and drapability for epoxy resins. Phenolic. Compatible with Epoxy, Melamine and Polymide."
+    },
+    {
+      "code": "550",
+      "description": "A combination of Volan and silane for epoxy and polyester resins. LPR and Aerospace market."
+    },
+    {
+      "code": "558",
+      "description": "Epoxy-functional silane finish based on Z6040 used in high pressure laminate applications. Compatible with Phenolic and Polymide resins."
+    },
+    {
+      "code": "580",
+      "description": "Triple finish consisting of silicone oils/graphite/PTFE (filtration)"
+    },
+    {
+      "code": "581",
+      "description": "Weaveset for paintable celing board fabric."
+    },
+    {
+      "code": "602",
+      "description": "Compatible with Polyester resin. Used in HPL, electrical , LPR and Aerospace applications. A modified silane finish for superior wet-out specialty applications."
+    },
+    {
+      "code": "609",
+      "description": "Finish for window shades and vertical blinds, available in various colors."
+    },
+    {
+      "code": "615",
+      "description": "10% add-on of DuPont's Teflon B."
+    },
+    {
+      "code": "616",
+      "description": "Silane finish designed for melamine laminates applied to heat cleaned fabrics (Tan in color)"
+    },
+    {
+      "code": "617",
+      "description": "Silane High Pressure Laminate (HPL) Finish for Epoxy and Phenolic resins. Used in HPL, Electrical and Aerospace markets."
+    },
+    {
+      "code": "618",
+      "description": "Scouring process for removal of extractable material maximizing resin compatibility. Used on Armaid fabrics Kelvar scour."
+    },
+    {
+      "code": "621",
+      "description": "Silane with improved moisure resistance and electrical properties in epoxy laminate and addition type polymides. (HPL and Electrical Market)"
+    },
+    {
+      "code": "622",
+      "description": "Window shade finish for heat sealable finished products."
+    },
+    {
+      "code": "623",
+      "description": "Black finish for vinyl tie coat"
+    },
+    {
+      "code": "625",
+      "description": "Acid resistance consisting of acid resistant Polymers/PTFE/Silicone oils, graphite (filtration)."
+    },
+    {
+      "code": "627",
+      "description": "A vinyl based Silane finish for epoxy and polyester resins with good clarity and drapability. Boat and Tooling fabrics LPR and Aerospace markets."
+    },
+    {
+      "code": "629",
+      "description": "A lower add-on of 318, but applied to lighter, smoother fabric."
+    },
+    {
+      "code": "633",
+      "description": "Water resistance finish (coating for fabrics)"
+    },
+    {
+      "code": "634",
+      "description": "Epoxy compatible silane with improved impact resistance properties in structural laminates. (Aerospace market)."
+    },
+    {
+      "code": "636",
+      "description": "Compatible with Polyester resin. Used in LPR and Aerospace applications."
+    },
+    {
+      "code": "639",
+      "description": "Silane HPL finish for epoxy resins."
+    },
+    {
+      "code": "642",
+      "description": "Silane finish with good wet-out properties as well as electric and moisture resistant properties - also compatible with polyimide, BT, Cyanate ester,"
+    },
+    {
+      "code": "643",
+      "description": "Epoxy silane developed for multilayer and bonding sheet applications. Exhibits good wet-out properties and good for general epoxy."
+    },
+    {
+      "code": "644",
+      "description": "Epoxy silane finish with good handling wet-out properties on very light weight fabrics. A modified Z-6040. Used in HPL and electrical applications."
+    },
+    {
+      "code": "645",
+      "description": "A modifield heat treatment on heavy fabrics (composite applications)."
+    },
+    {
+      "code": "646",
+      "description": "Silane finish for Epoxy Resins. Low chloride, moisture resistance. Also for Phenolic, Melamine, Polyimide & BT. (HPL and Electrical market)"
+    },
+    {
+      "code": "830",
+      "description": "Compatible with polyester resin and used in LPR applications."
+    },
+    {
+      "code": "941",
+      "description": "Same as 210 heat cleaned."
+    },
+    {
+      "code": "957",
+      "description": "Same as 210 heat cleaned."
+    },
+    {
+      "code": "971",
+      "description": "Flame retardant coating for smoke curtains."
+    },
+    {
+      "code": "975",
+      "description": "PVA weaveset"
+    },
+    {
+      "code": "975",
+      "description": "PVA weaveset which reduces fabric prosity and aids in slitting and sewing."
+    },
+    {
+      "code": "980",
+      "description": "515 heat cleaned."
+    },
+    {
+      "code": "983",
+      "description": "High termperature ceramic coating for fabrics"
+    },
+    {
+      "code": "984",
+      "description": "558 plus mechanical tratment to enhance wet-out and soften."
+    },
+    {
+      "code": "1120",
+      "description": "Tempratex fabric. High temperature resistant fabrics woven from \"E\" glass fibers and coated with a vermiculite based film."
+    },
+    {
+      "code": "9208",
+      "description": "Same as S-910"
+    },
+    {
+      "code": "9288",
+      "description": "Compatible with epoxy and phenolic resins."
+    },
+    {
+      "code": "9383",
+      "description": "A processing tretament that removes a large percentage of organic binders on fabrics to enhance hands weave setting characteristics."
+    },
+    {
+      "code": "9437",
+      "description": "Same as S-550."
+    },
+    {
+      "code": "9480",
+      "description": "Aluminum foil laminated as fire-retardant thermoplastic adhesive. Vapor barrier laminate for shipboard usage as flange fuel spray shields."
+    },
+    {
+      "code": "9552",
+      "description": "Compatible with epoxy and cynate ester resins."
+    },
+    {
+      "code": "9597",
+      "description": "Same as S-938 (A propietary, chemically modified, silane finish used for epoxy resin systems"
+    },
+    {
+      "code": "9645",
+      "description": "Heatset."
+    },
+    {
+      "code": "9710",
+      "description": "Compatible with epoxy and phenolic resisns."
+    },
+    {
+      "code": "9752",
+      "description": "Weave set finish for stability and reduction of fiber irritation."
+    },
+    {
+      "code": "9779",
+      "description": "A high performance aminosilane yarn binder for epoxy, bismaleimide Used on syles 557, Atroquartz II Undirectional, 531 and 581"
+    },
+    {
+      "code": "9786",
+      "description": "Same as Volan."
+    },
+    {
+      "code": "9827",
+      "description": "Silane finish for Epoxy, polyimides and bismaleimides. Has dual finctionality groups."
+    },
+    {
+      "code": "9834",
+      "description": "Same as Volan."
+    },
+    {
+      "code": "9836",
+      "description": "A scoured finish for Astroquartz. Fabric is manufactured with 9779 finish and is washed to remove binders."
+    },
+    {
+      "code": "9837",
+      "description": "Vinyl functional silane for polyester, epoxy, cyanate ester and vinyl ester resins."
+    },
+    {
+      "code": "9845",
+      "description": "A low smoke tratment over 9383 finish that provides good weave stability."
+    },
+    {
+      "code": "9892",
+      "description": "Tritemp finish. Special formula blend of silicone, fluorocarbon and graphite for maximum high temperature lubricity of glass fabrics."
+    },
+    {
+      "code": "9957",
+      "description": "Dyed red indicate a nonasbestos bearing product."
+    },
+    {
+      "code": "9963",
+      "description": "Teflon B finish. A fluorcarbon finish with excellent chemical resistance as well as high temperature lubriciry."
+    },
+    {
+      "code": "9982",
+      "description": "Compatible with epoxy resins."
+    },
+    {
+      "code": "9987",
+      "description": "A treatment over 9383 finish that provides oil and water repellency."
+    },
+    {
+      "code": "9995",
+      "description": "Finish on fabrics are impregnated with a water-activated adhesive for applications as a rewettable lagging material."
+    },
+    {
+      "code": "020S",
+      "description": "Fire retardant coating used a s a non waterproof cover"
+    },
+    {
+      "code": "021S",
+      "description": "Fire retardant coating with a poroous or breathable coating ror pillow ticking and for upholstery cover"
+    },
+    {
+      "code": "040S",
+      "description": "Waterproof fire retardant coating use as a mattress cover"
+    },
+    {
+      "code": "040T",
+      "description": "Fire retardant coating used in some types of tent lining"
+    },
+    {
+      "code": "1059",
+      "description": "HT A propietary silane finish recommended for high temperarture polyimides and thermoplastic matrices."
+    },
+    {
+      "code": "1165",
+      "description": "PVC \"Soft\" vinyl chloride weaveset finish for use in outdoor exterior facing structures."
+    },
+    {
+      "code": "1245AR",
+      "description": "Filtration finish utilizing high component concentrtion to extend filter bag like properties in baghouse applications."
+    },
+    {
+      "code": "1259AR",
+      "description": "A filtration fisnish with excellend adhesive properties to various organic films."
+    },
+    {
+      "code": "1270AR",
+      "description": "A propietary finish with excellent acid resistant properties in high temperature applications as well as good cake release."
+    },
+    {
+      "code": "232A",
+      "description": "PVC weaveset for window shade fabrics"
+    },
+    {
+      "code": "263F",
+      "description": "Same as 263 but firmer."
+    },
+    {
+      "code": "393G",
+      "description": "Black PVC/Acrylic weaveset fot laminated window shades."
+    },
+    {
+      "code": "462D",
+      "description": "PVC flame retardant coating applied to both sides of fiberglass fabrics for use as vertical blinds."
+    },
+    {
+      "code": "497A",
+      "description": "Primary finish Epoxy & Polyimide, compatible with Polyester and phenolic (Aerospace Market). For aircraft applications requirin high tensile strength."
+    },
+    {
+      "code": "603A",
+      "description": "Multi-purpose pad covering and lagging finifh, providing good hand, minimal dust and ease of application (insulation)."
+    },
+    {
+      "code": "604A",
+      "description": "Comparable to 603A with additional oil and water repellency."
+    },
+    {
+      "code": "608A",
+      "description": "Compatible with Phenolic, Melamine and Polyimide. For HPL and electrical applications."
+    },
+    {
+      "code": "610A",
+      "description": "Pre-applied rewettable lagging finish that is water activated and provides ease of applications (insulation)."
+    },
+    {
+      "code": "615B",
+      "description": "Same as 615 but 7% nominal add-on."
+    },
+    {
+      "code": "632D",
+      "description": "Weaveset used in Fabrics for Sanding Discs"
+    },
+    {
+      "code": "770B",
+      "description": "Compatible with Epoxy resin and used in Aerospace applications."
+    },
+    {
+      "code": "818P",
+      "description": "High add -on polyester weaveset."
+    },
+    {
+      "code": "832V",
+      "description": "A light add-on soft acrylic weaveset to improve fabric processings in laminating."
+    },
+    {
+      "code": "832W",
+      "description": "A medium, add-on soft acrylic weaveset to improve fabric processing in laminating."
+    },
+    {
+      "code": "845A",
+      "description": "Compatible with Epoxy, Phenolic, Melamine and used in HPL and electrical applications."
+    },
+    {
+      "code": "846D",
+      "description": "PVC flame retardant coating applied to both sides of fiberglass fabrics for use as vertical blinds. 846D and 462D finishes are now called 962D, A01D or A06D"
+    },
+    {
+      "code": "852A",
+      "description": "This is 636 over greige"
+    },
+    {
+      "code": "865S",
+      "description": "Compatible with Polyester resins and used in LPR applications and surfboard fabrics."
+    },
+    {
+      "code": "93",
+      "description": "HTS (9940) A proietary silane finish designed for polyimide, bismaleimide, epoxy and phenolic resin systems."
+    },
+    {
+      "code": "933",
+      "description": "HTS A propietary silane finish designed for polyimides, bismaleimide, epoxy and phenolic resin systems."
+    },
+    {
+      "code": "971C",
+      "description": "Flame retardant coating for smoke curtains."
+    },
+    {
+      "code": "9983",
+      "description": "PVC A vinyl chloride weaveset finish for utilization in outdoor exterior facing structures."
+    },
+    {
+      "code": "A22A",
+      "description": "A finish compatible with epoxy over scoured cloth."
+    },
+    {
+      "code": "A22B",
+      "description": "A finish compatible with epoxy over 647."
+    },
+    {
+      "code": "A24",
+      "description": "This is Heat Cleaned 210 plus washing"
+    },
+    {
+      "code": "A344",
+      "description": "same as A218 - ships as A218\""
+    },
+    {
+      "code": "A345",
+      "description": "singed to decrease broken filaments - Greige - like CS3597"
+    },
+    {
+      "code": "A372",
+      "description": "PVA weaveset"
+    },
+    {
+      "code": "A386",
+      "description": "Heat cleaned finish"
+    },
+    {
+      "code": "A62C",
+      "description": "Automotive metal re-enforcement used with a ploymer."
+    },
+    {
+      "code": "A62G",
+      "description": "Automotive metal re-enforcement used with a ploymer."
+    },
+    {
+      "code": "A70",
+      "description": "Same as 621 High performance silane for epoxy and Polyimides."
+    },
+    {
+      "code": "A738",
+      "description": "Black Weaveset"
+    },
+    {
+      "code": "A905",
+      "description": "Same as A218"
+    },
+    {
+      "code": "A929",
+      "description": "Black Weaveset"
+    },
+    {
+      "code": "F100",
+      "description": "Scoured fabric-Aramid and spectra fabrics."
+    },
+    {
+      "code": "F101",
+      "description": "Aramid water repellent - high concentration."
+    },
+    {
+      "code": "F111",
+      "description": "Aramid water repellent- soft hand. Low smoke. Scoured."
+    },
+    {
+      "code": "F12",
+      "description": "Heat cleaned."
+    },
+    {
+      "code": "F16",
+      "description": "\"A\" Type Volan finish"
+    },
+    {
+      "code": "F3",
+      "description": "Volan-type finish compatible with structural epoxy, polyester/vinyl ester and phenolic resins."
+    },
+    {
+      "code": "F40",
+      "description": "A-1100 finish modified to improve drapeability, for Phenolic resins."
+    },
+    {
+      "code": "F43",
+      "description": "Polyester/vinyl ester comparible silane finish. (Marine & Tooling/Surfboard)."
+    },
+    {
+      "code": "F46",
+      "description": "Z-6040 finish for epoxy composites resins- high concentration."
+    },
+    {
+      "code": "F50",
+      "description": "Volan/Silane combination."
+    },
+    {
+      "code": "F51",
+      "description": "Blue (heavier one) Polyvinyl Alcohol release finish coated fabric. Also have a pink and brown color."
+    },
+    {
+      "code": "F69",
+      "description": "same as BGF's 558 which is epoxy functional finish based on Z6040 - stiff cloth"
+    },
+    {
+      "code": "F70",
+      "description": "Same as CS-4797 Silane, epoxy,Polyester, Cynate Ester comparible."
+    },
+    {
+      "code": "F72",
+      "description": "Surfboard finish. Polyester compatible."
+    },
+    {
+      "code": "F81",
+      "description": "An improved Silane finish for polyester, epoxy, cyanate ester, urethane, polymides & phenolics for surfboards- soft, clear finish"
+    },
+    {
+      "code": "F90",
+      "description": "Heat cleaned ceramic fabric."
+    }
+  ]
+}

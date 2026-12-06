@@ -1,0 +1,72 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Photos from '../../components/Photos.astro';
+import Arrow from '../../components/Arrow.astro';
+import { site } from '../../lib/format';
+
+const story = (await getEntry('guides', 'story'))!;
+const is = (await getEntry('guides', 'thayercraft-is'))!;
+const isNot = (await getEntry('guides', 'thayercraft-is-not'))!;
+const { Content: Story } = await render(story);
+const { Content: Is } = await render(is);
+const { Content: IsNot } = await render(isNot);
+const policies = (await getCollection('guides', (g) => (g.data.section === 'about' || g.data.section === 'policy') && !['story', 'thayercraft-is', 'thayercraft-is-not'].includes(g.id)))
+  .sort((a, b) => (a.data.section === 'about' ? 0 : 1) - (b.data.section === 'about' ? 0 : 1) || a.data.order - b.data.order);
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+---
+<Base title="Our story" description={`${site.owner} on how ${site.business} became a North Carolina mill full of fiberglass cloth, sold by the yard since ${site.since}.`} image="/img/warehouse.webp">
+  <section class="wrap hero">
+    <div class="txt">
+      <p class="eyebrow">About</p>
+      <h1 class="reveal">Our story</h1>
+      <p class="lede reveal">{site.owner} on how a boyhood around insulation bales became a building full of cloth, and {site.customers} customers later, still answers the phone himself.</p>
+    </div>
+    <figure class="pic"><img src="/img/warehouse.webp" srcset="/img/warehouse-sm.webp 800w, /img/warehouse.webp 1600w" sizes="(min-width: 900px) 55vw, 100vw" alt="Rolls of fiberglass cloth on racks in the Thayercraft building" width="1600" height="1067" fetchpriority="high" decoding="async" /></figure>
+  </section>
+
+  <section class="wrap story">
+    <div class="prose"><Story /></div>
+    {story.data.photos.length > 0 && <div class="ph"><Photos photos={story.data.photos} label="Photos from Thayercraft's history" /></div>}
+  </section>
+
+  <section class="wrap section-sm" aria-labelledby="isnot-h">
+    <h2 id="isnot-h" class="vh">What Thayercraft is, and is not</h2>
+    <div class="two">
+      <article class="card col"><h3>What Thayercraft is</h3><div class="prose"><Is /></div></article>
+      <article class="card col alt on-dark"><h3>What Thayercraft is not</h3><div class="prose"><IsNot /></div></article>
+    </div>
+  </section>
+
+  <section class="wrap section-sm pol" aria-labelledby="pol-h">
+    <div class="sec-head"><h2 id="pol-h">The fine print</h2><a class="arrow-link" href="/order/">How to order <Arrow /></a></div>
+    <ul class="pol-list" role="list">
+      {policies.map((p) => <li><a class="card card-link" href={`/about/${p.id}/`}><span>{cap(p.data.short)}</span><Arrow /></a></li>)}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-top: 148px; display: grid; grid-template-columns: 1fr 1.15fr; gap: 56px; align-items: end; }
+  .txt { display: grid; gap: 20px; }
+  .txt h1 { font-size: clamp(3rem, 7vw, 6rem); letter-spacing: -.035em; line-height: .95; }
+  .pic { margin: 0; border-radius: var(--r-card); overflow: hidden; aspect-ratio: 16 / 10; box-shadow: var(--shadow-card); }
+  .pic img { width: 100%; height: 100%; object-fit: cover; }
+  .story { padding-top: 96px; display: grid; justify-items: center; }
+  .story .prose { font-size: 1.125rem; }
+  .ph { margin-top: 48px; width: 100%; max-width: 68ch; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .col { padding: 36px; display: grid; gap: 20px; align-content: start; }
+  .col h3 { font-size: 1.75rem; }
+  .alt { background: var(--slate); }
+  .alt h3 { color: #fff; }
+  .alt .prose, .alt .prose :global(strong) { color: rgba(255, 255, 255, .78); }
+  .pol { padding-bottom: 120px; }
+  .pol-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .pol-list a { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 20px 24px; color: var(--ink); }
+  @media (max-width: 899px) {
+    .hero { grid-template-columns: 1fr; padding-top: 120px; }
+    .two { grid-template-columns: 1fr; }
+    .col { padding: 28px 22px; }
+  }
+</style>

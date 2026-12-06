@@ -1,0 +1,73 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Photos from '../components/Photos.astro';
+import Arrow from '../components/Arrow.astro';
+import { mailto, tel, site } from '../lib/format';
+
+const listings = await Promise.all(
+  (await getCollection('listings')).sort((a, b) => a.data.order - b.data.order).map(async (l) => ({ l, Content: (await render(l)).Content })),
+);
+const label = { available: 'Available', pending: 'Sale pending', sold: 'Sold' } as Record<string, string>;
+const cls = { available: 'st-in_stock', pending: 'st-low', sold: 'st-sold_out' } as Record<string, string>;
+---
+<Base title="Also for sale" description={`Besides fiberglass cloth, ${site.business} is selling reclaimed wood and more. Call or email to ask.`}>
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Also for sale</p>
+      <h1 class="reveal">Also in the building.</h1>
+      <p class="lede reveal">The mill holds more than cloth. Steve is selling these too.</p>
+    </div>
+  </section>
+
+  <div class="wrap list">
+    {listings.map(({ l, Content }) => {
+      const d = l.data;
+      return (
+        <article class="card item" aria-labelledby={`h-${l.id}`}>
+          {d.image ? (
+            <figure class="media"><img src={d.image} alt={d.image_alt} width="1400" height="934" loading="lazy" decoding="async" /></figure>
+          ) : (
+            <div class="media tile on-dark" aria-hidden="true"><span class="t-title">{d.title}</span><span class="t-price">{d.price}</span></div>
+          )}
+          <div class="body">
+            <div class="top">
+              <span class={`pill ${cls[d.status]}`}><span class="dot"></span>{label[d.status]}</span>
+              <h2 id={`h-${l.id}`}>{d.title}</h2>
+              <p class="price">{d.price}</p>
+            </div>
+            {d.facts.length > 0 && <ul class="facts">{d.facts.map((f) => <li>{f}</li>)}</ul>}
+            <div class="prose"><Content /></div>
+            {d.photos.length > 0 && <Photos photos={d.photos} label={`Photos: ${d.title}`} />}
+            <div class="btn-row">
+              <a class="btn btn-dark" href={mailto(`About: ${d.title}`, `Hi Steve,\n\nI'm interested in the ${d.title}.\n\nThanks`)}>Email about this <Arrow /></a>
+              <a class="btn btn-ghost" href={tel()}>{site.phone}</a>
+            </div>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</Base>
+
+<style>
+  .list { display: grid; gap: 24px; padding-bottom: 120px; }
+  .item { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
+  .media { margin: 0; min-height: 100%; aspect-ratio: 3 / 2; }
+  .media img { width: 100%; height: 100%; object-fit: cover; }
+  .tile { background: var(--slate); display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; padding: 40px; }
+  .t-title { font: 300 clamp(2rem, 4vw, 3.25rem)/1 var(--display); color: #fff; letter-spacing: -.02em; }
+  .t-price { font: 400 1.5rem/1 var(--display); color: var(--tangerine); }
+  .body { padding: 40px; display: grid; gap: 24px; align-content: start; }
+  .top { display: grid; gap: 12px; justify-items: start; }
+  .top h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); letter-spacing: -.02em; }
+  .price { font: 400 1.25rem/1.2 var(--display); color: var(--ink); }
+  .facts { list-style: none; padding: 0; display: grid; gap: 8px; }
+  .facts li { position: relative; padding-left: 18px; color: var(--graphite); }
+  .facts li::before { content: ''; position: absolute; left: 0; top: .65em; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
+  @media (max-width: 899px) {
+    .item { grid-template-columns: 1fr; }
+    .body { padding: 28px 22px; }
+    .tile { padding: 28px 22px; }
+  }
+</style>

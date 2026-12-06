@@ -1,0 +1,61 @@
+---
+import Base from '../../layouts/Base.astro';
+import data from '../../data/finishes.json';
+const rows = data.finishes;
+---
+<Base title="Fiberglass finish codes" description={`${rows.length} fiberglass cloth finish codes and what each one means, from Volan to the silanes.`}>
+  <div class="wrap fc">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/learn/">Learn</a></li><li aria-current="page">Finish codes</li></ol></nav>
+    <header class="head">
+      <p class="eyebrow">Reference</p>
+      <h1>Finish codes</h1>
+      <p class="lede">The code on a roll's label tells you what the glass was treated with, and so which resins it will bond to. Type a code or a word.</p>
+    </header>
+    <label class="search"><span class="vh">Search finish codes</span>
+      <input type="search" id="fq" placeholder="Try 497A, Volan or epoxy" autocomplete="off" />
+    </label>
+    <p class="meta count" id="fcount" aria-live="polite">{rows.length} codes</p>
+    <div class="tbl card" tabindex="0" role="region" aria-label="Finish codes, scrollable table">
+      <table>
+        <caption class="vh">Finish codes and descriptions</caption>
+        <thead><tr><th scope="col">Code</th><th scope="col">What it is</th></tr></thead>
+        <tbody id="frows">
+          {rows.map((r) => <tr data-t={`${r.code} ${r.description}`.toLowerCase()}><th scope="row">{r.code}</th><td>{r.description}</td></tr>)}
+        </tbody>
+      </table>
+      <p class="none" id="fnone" hidden>No code matches that. Steve knows the odd ones: ask him.</p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .fc { padding-top: 120px; padding-bottom: 120px; }
+  .head { display: grid; gap: 16px; margin: 28px 0 32px; }
+  .head h1 { font-size: clamp(2.75rem, 6vw, 5rem); letter-spacing: -.03em; line-height: 1; }
+  .search { display: block; max-width: 480px; }
+  .count { margin: 12px 0; }
+  .tbl { overflow-x: auto; max-height: 72vh; overflow-y: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
+  thead th { position: sticky; top: 0; background: var(--snow); z-index: 1; font: 500 .75rem/1 var(--body); text-transform: uppercase; letter-spacing: .1em; color: var(--stone); text-align: left; padding: 18px 24px; border-bottom: 1px solid var(--line); }
+  tbody th, tbody td { padding: 14px 24px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
+  tbody th { font-weight: 500; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; width: 1%; }
+  tbody td { color: var(--graphite); }
+  tbody tr:nth-child(even) { background: #fafafa; }
+  tr[hidden] { display: none; }
+  .none { padding: 40px 24px; text-align: center; color: var(--graphite); }
+</style>
+
+<script>
+  const q = document.getElementById('fq') as HTMLInputElement;
+  const rows = [...document.querySelectorAll<HTMLElement>('#frows tr')];
+  const count = document.getElementById('fcount')!;
+  const none = document.getElementById('fnone')!;
+  const init = new URLSearchParams(location.search).get('q'); if (init) q.value = init;
+  function run() {
+    const v = q.value.trim().toLowerCase(); let n = 0;
+    for (const r of rows) { const ok = !v || r.dataset.t!.includes(v); r.hidden = !ok; if (ok) n++; }
+    count.textContent = v ? `${n} of ${rows.length} codes` : `${rows.length} codes`;
+    none.hidden = n > 0;
+  }
+  q.addEventListener('input', run); run();
+</script>

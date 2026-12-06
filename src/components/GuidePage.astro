@@ -1,0 +1,83 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Photos from './Photos.astro';
+import Arrow from './Arrow.astro';
+import { excerpt } from '../lib/format';
+
+interface Props { entry: any; siblings: any[]; base: '/learn/' | '/about/'; crumb: string; groupLabel: string }
+const { entry, siblings, base, crumb, groupLabel } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const i = siblings.findIndex((s) => s.id === entry.id);
+const prev = i > 0 ? siblings[i - 1] : null;
+const next = i < siblings.length - 1 ? siblings[i + 1] : null;
+const href = (s: any) => `${base}${s.id}/`;
+const ld = {
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: crumb, item: new URL(base, Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: d.short, item: new URL(href(entry), Astro.site).href },
+  ],
+};
+---
+<Base title={d.title.length > 52 ? `${d.short.charAt(0).toUpperCase() + d.short.slice(1)} fiberglass cloth` : d.title} description={excerpt(entry.body ?? d.short, 155)}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
+  <div class="wrap guide">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href={base}>{crumb}</a></li><li aria-current="page">{d.short}</li></ol></nav>
+    <div class="layout">
+      <aside class="side" aria-label={groupLabel}>
+        <p class="side-h">{groupLabel}</p>
+        <ul role="list">
+          {siblings.map((s) => <li><a href={href(s)} aria-current={s.id === entry.id ? 'page' : undefined}>{s.data.short}</a></li>)}
+        </ul>
+      </aside>
+      <article class="body">
+        <header class="head">
+          <p class="eyebrow">{groupLabel}</p>
+          <h1>{d.short.charAt(0).toUpperCase() + d.short.slice(1)}</h1>
+        </header>
+        <div class="prose"><Content /></div>
+        {d.photos.length > 0 && <div class="ph"><Photos photos={d.photos} label={`Photos: ${d.short}`} /></div>}
+
+        {(prev || next) && (
+          <nav class="pn" aria-label="More in this section">
+            {prev ? <a class="card card-link pn-a" href={href(prev)} rel="prev"><span class="meta">Previous</span><span class="pn-t">{prev.data.short}</span></a> : <span />}
+            {next && <a class="card card-link pn-a nx" href={href(next)} rel="next"><span class="meta">Next</span><span class="pn-t">{next.data.short}</span></a>}
+          </nav>
+        )}
+
+        <aside class="cta on-dark" aria-label="Order">
+          <p class="cta-h">Ready to order?</p>
+          <p>Every style in the mill, with stock and prices, in one table.</p>
+          <div class="btn-row"><a class="btn btn-primary" href="/cloth/">Browse the cloth <Arrow /></a><a class="btn btn-on-dark" href="/order/">Order a roll</a></div>
+        </aside>
+      </article>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .guide { padding-top: 120px; padding-bottom: 120px; }
+  .layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 64px; margin-top: 32px; align-items: start; }
+  .side { position: sticky; top: 100px; }
+  .side-h { font: 500 .75rem/1 var(--body); text-transform: uppercase; letter-spacing: .1em; color: var(--stone); margin-bottom: 12px; }
+  .side ul { list-style: none; padding: 0; display: grid; gap: 2px; border-left: 1px solid var(--line); }
+  .side a { display: flex; align-items: center; min-height: 36px; padding: 0 0 0 16px; margin-left: -1px; border-left: 1px solid transparent; font-size: .9375rem; color: var(--graphite); transition: color .2s, border-color .2s; }
+  .side a:hover { color: var(--ink); }
+  .side a[aria-current] { color: var(--ink); border-left-color: var(--tangerine); }
+  .head { display: grid; gap: 16px; margin-bottom: 40px; }
+  .head h1 { font-size: clamp(2.5rem, 5.5vw, 4.5rem); letter-spacing: -.03em; line-height: 1; max-width: 16ch; }
+  .ph { margin-top: 48px; max-width: 68ch; }
+  .pn { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 72px; max-width: 68ch; }
+  .pn-a { display: grid; gap: 6px; padding: 20px 24px; }
+  .nx { text-align: right; }
+  .pn-t { font: 400 1.25rem/1.2 var(--display); color: var(--ink); }
+  .cta { margin-top: 24px; max-width: 68ch; padding: 32px; border-radius: var(--r-card); background: var(--slate); color: rgba(255, 255, 255, .72); display: grid; gap: 12px; }
+  .cta-h { font: 400 1.75rem/1.1 var(--display); color: #fff; }
+  .cta .btn-row { margin-top: 8px; }
+  @media (max-width: 899px) {
+    .layout { grid-template-columns: 1fr; gap: 0; }
+    .side { position: static; order: 2; margin-top: 64px; }
+  }
+  @media (max-width: 520px) { .pn { grid-template-columns: 1fr; } .nx { text-align: left; } }
+</style>

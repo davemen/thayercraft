@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.jury/
+.impeccable/
+NotesToDave.html
+.DS_Store
+.env
+.env.*
+*.log

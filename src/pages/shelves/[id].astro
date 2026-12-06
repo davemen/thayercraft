@@ -1,0 +1,65 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import StyleCard from '../../components/StyleCard.astro';
+import Arrow from '../../components/Arrow.astro';
+
+export async function getStaticPaths() {
+  const shelves = (await getCollection('shelves')).sort((a, b) => a.data.order - b.data.order);
+  const styles = await getCollection('styles', (e) => !e.data.hidden);
+  return shelves.map((shelf) => ({
+    params: { id: shelf.id },
+    props: {
+      shelf, shelves,
+      items: styles.filter((s) => s.data.shelf === shelf.id).sort(
+        (a, b) => (b.data.prices.length ? 1 : 0) - (a.data.prices.length ? 1 : 0) || (a.data.weight_oz ?? 999) - (b.data.weight_oz ?? 999),
+      ),
+    },
+  }));
+}
+const { shelf, shelves, items } = Astro.props;
+const d = shelf.data;
+const priced = items.filter((s) => s.data.prices.length).length;
+---
+<Base title={`${d.title}: fiberglass cloth`} description={`${d.intro} ${items.length} styles, cut to the yard.`} image={d.image}>
+  <section class="wrap shelf-head">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/cloth/">Cloth</a></li><li aria-current="page">{d.title}</li></ol></nav>
+    <div class="split">
+      <div class="txt">
+        <p class="eyebrow">{items.length} styles{priced ? ` · ${priced} with posted prices` : ''}</p>
+        <h1>{d.title}</h1>
+        <p class="lede">{d.intro}</p>
+        <a class="arrow-link" href={`/cloth/?shelf=${shelf.id}`}>Compare them in the table <Arrow /></a>
+      </div>
+      <figure class="banner"><img src={d.image} alt="" width="900" height="900" fetchpriority="high" decoding="async" /></figure>
+    </div>
+  </section>
+
+  <section class="wrap section-sm" aria-labelledby="styles-h">
+    <h2 id="styles-h" class="vh">{d.title} styles</h2>
+    <ul class="grid" role="list" data-stagger>{items.map((s) => <li><StyleCard entry={s} /></li>)}</ul>
+  </section>
+
+  <nav class="wrap others" aria-label="Other shelves">
+    <h2 class="h-sm">Other shelves</h2>
+    <ul role="list">
+      {shelves.filter((s) => s.id !== shelf.id).map((s) => <li><a class="pill-link" href={`/shelves/${s.id}/`}>{s.data.title}</a></li>)}
+    </ul>
+  </nav>
+</Base>
+
+<style>
+  .shelf-head { padding-top: 120px; }
+  .split { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; margin-top: 28px; }
+  .txt { display: grid; gap: 20px; justify-items: start; }
+  .txt h1 { font-size: clamp(2.75rem, 6vw, 5rem); letter-spacing: -.03em; line-height: 1; }
+  .banner { margin: 0; border-radius: var(--r-card); overflow: hidden; aspect-ratio: 4 / 3; box-shadow: var(--shadow-card); }
+  .banner img { width: 100%; height: 100%; object-fit: cover; }
+  .grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .others { padding-bottom: 120px; }
+  .h-sm { font-size: 1.5rem; margin-bottom: 16px; }
+  .others ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--snow); border: 1px solid var(--line-2); color: var(--ink); transition: border-color .25s, color .25s; }
+  .pill-link:hover { color: var(--rose); border-color: rgba(201, 123, 132, .5); }
+  @media (max-width: 899px) { .split { grid-template-columns: 1fr; } .banner { order: -1; aspect-ratio: 16 / 9; } }
+</style>

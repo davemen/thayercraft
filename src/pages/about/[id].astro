@@ -1,0 +1,12 @@
+---
+import { getCollection } from 'astro:content';
+import GuidePage from '../../components/GuidePage.astro';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('guides', (g) => (g.data.section === 'about' || g.data.section === 'policy') && g.id !== 'story'))
+    .sort((a, b) => (a.data.section === 'about' ? 0 : 1) - (b.data.section === 'about' ? 0 : 1) || a.data.order - b.data.order);
+  return all.map((entry) => ({ params: { id: entry.id }, props: { entry, siblings: all } }));
+}
+const { entry, siblings } = Astro.props;
+---
+<GuidePage entry={entry} siblings={siblings} base="/about/" crumb="About" groupLabel="About and policies" />

@@ -1,0 +1,79 @@
+---
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../lib/format';
+
+interface Props { title?: string; description?: string; image?: string; }
+const {
+  title,
+  description = `Fiberglass cloth cut to the yard from a North Carolina mill: plain, twill and satin weaves, 0.5 to 32 oz, with honest prices and free UPS ground shipping.`,
+  image = '/img/og.jpg',
+} = Astro.props;
+const fullTitle = title ? `${title} · Thayercraft` : 'Thayercraft · Fiberglass cloth by the yard';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
+const org = {
+  '@context': 'https://schema.org', '@type': 'Organization', name: site.business, url: Astro.site?.href,
+  email: site.email, telephone: '+1-' + site.phone, address: { '@type': 'PostalAddress', addressRegion: 'NC', addressCountry: 'US' },
+};
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="theme-color" content="#f7f7f7" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="/fonts/Satoshi-Light.woff2" as="font" type="font/woff2" crossorigin />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Thayercraft" />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script is:inline>document.documentElement.classList.add('js');['pagereveal','pageswap'].forEach(function(t){addEventListener(t,function(e){var v=e.viewTransition;if(v){if(t==='pageswap'&&e.activation&&e.activation.navigationType==='traverse'){v.skipTransition();}v.ready.catch(function(){});v.finished.catch(function(){});v.updateCallbackDone&&v.updateCallbackDone.catch(function(){});}})});</script>
+  <script type="application/ld+json" set:html={JSON.stringify(org)} />
+  <slot name="head" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <Nav />
+  <main id="main"><slot /></main>
+  <Footer />
+  <dialog class="lightbox" id="lightbox" aria-label="Photo">
+    <figure></figure>
+    <button class="close" type="button" aria-label="Close photo"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+  </dialog>
+  <script>
+    import { gsap } from 'gsap';
+    import { ScrollTrigger } from 'gsap/ScrollTrigger';
+    gsap.registerPlugin(ScrollTrigger);
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce) {
+      gsap.utils.toArray<HTMLElement>('.reveal').forEach((el) =>
+        gsap.to(el, { opacity: 1, y: 0, duration: 0.8, ease: 'power4.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } }));
+      gsap.utils.toArray<HTMLElement>('[data-stagger]').forEach((g) =>
+        gsap.to(g.children, { opacity: 1, y: 0, duration: 0.7, ease: 'power4.out', stagger: 0.07, scrollTrigger: { trigger: g, start: 'top 88%', once: true } }));
+    }
+    // Lightbox for any [data-full] photo button
+    const dlg = document.getElementById('lightbox') as HTMLDialogElement;
+    document.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-full]');
+      if (b) {
+        const fig = dlg.querySelector('figure')!;
+        const img = new Image(+(b.dataset.w || 800), +(b.dataset.h || 600));
+        img.src = b.dataset.full!; img.alt = b.dataset.alt || '';
+        const cap = document.createElement('p'); cap.textContent = b.dataset.alt || '';
+        fig.replaceChildren(img, cap);
+        dlg.showModal();
+      } else if ((e.target as HTMLElement).closest('#lightbox .close') || e.target === dlg) dlg.close();
+    });
+  </script>
+</body>
+</html>

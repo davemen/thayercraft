@@ -1,0 +1,222 @@
+# Thayercraft site editor (Sveltia CMS). Open https://<site>/admin/ and sign in with GitHub.
+# Every save is a commit; Cloudflare Pages rebuilds the site in about a minute.
+# Fields here mirror src/content.config.ts. Change both together.
+backend:
+  name: github
+  repo: davemen/thayercraft
+  branch: main
+  commit_messages:
+    create: 'Add {{collection}} "{{slug}}"'
+    update: 'Update {{collection}} "{{slug}}"'
+    delete: 'Remove {{collection}} "{{slug}}"'
+
+site_url: https://thayercraft.pages.dev
+display_url: https://thayercraft.pages.dev
+media_folder: public/uploads
+public_folder: /uploads
+publish_mode: simple
+slug: { encoding: ascii, clean_accents: true, sanitize_replacement: '-' }
+
+collections:
+  - name: styles
+    label: Cloth styles
+    label_singular: Cloth style
+    description: One entry per style. Stock, status and prices show on the site after you save.
+    folder: src/content/styles
+    extension: md
+    format: frontmatter
+    create: true
+    identifier_field: style
+    slug: '{{style}}'
+    summary: '{{style}} · {{weight_oz}} oz · {{status}}'
+    sortable_fields: [style, weight_oz, stock_yards, status]
+    view_filters:
+      - { label: In stock, field: status, pattern: in_stock }
+      - { label: Low stock, field: status, pattern: low }
+      - { label: Sold out, field: status, pattern: sold_out }
+      - { label: Featured on home page, field: featured, pattern: true }
+    view_groups:
+      - { label: Shelf, field: shelf }
+    fields:
+      - { name: style, label: Style number, widget: string, hint: 'As printed on the roll, e.g. 7781' }
+      - { name: name, label: Name, widget: string, hint: 'Usually "Style 7781"' }
+      - { name: headline, label: Headline, widget: string, required: false }
+      - { name: summary, label: One-line summary, widget: string, required: false, hint: 'Shows on cards and in search results' }
+      - name: shelf
+        label: Shelf
+        widget: select
+        options:
+          - { label: RC and model building, value: rc }
+          - { label: Light cloth, value: light }
+          - { label: Open weave, value: open }
+          - { label: Satin weaves, value: satin }
+          - { label: Medium cloth, value: medium }
+          - { label: Heavy cloth, value: heavy }
+          - { label: Greige (unfinished), value: greige }
+          - { label: Specialty, value: specialty }
+      - { name: kind, label: Fiber, widget: select, options: [E-Glass, S-Glass, Kevlar, Hybrid, Carbon], default: E-Glass }
+      - name: weave
+        label: Weave
+        widget: select
+        required: false
+        options: [Plain, Twill, 4 harness satin, 5 harness satin, 8 harness satin, 12 harness satin, Leno / net, Unidirectional, Stitched]
+      - { name: weight_oz, label: Weight (oz per sq yd), widget: number, value_type: float, required: false }
+      - { name: widths_in, label: Widths (inches), widget: string, required: false, hint: 'e.g. 38, 50 or 15-60' }
+      - { name: finish, label: Finish, widget: string, required: false, hint: 'Finish code or name, e.g. 497A or Volan' }
+      - { name: spec, label: Construction, widget: string, required: false, hint: 'Thread count and yarns' }
+      - { name: stock_yards, label: Yards in stock, widget: number, value_type: float, required: false, hint: 'Leave blank to hide the number' }
+      - { name: stock_note, label: Stock note, widget: string, required: false, hint: 'e.g. "Two rolls, 50 in wide"' }
+      - name: status
+        label: Stock status
+        widget: select
+        default: ask
+        options:
+          - { label: In stock, value: in_stock }
+          - { label: Low stock, value: low }
+          - { label: Ask for stock, value: ask }
+          - { label: Sold out, value: sold_out }
+      - { name: featured, label: Feature on home page, widget: boolean, default: false }
+      - { name: hidden, label: Hide from the site, widget: boolean, default: false }
+      - name: prices
+        label: Priced rolls
+        label_singular: Priced roll
+        widget: list
+        required: false
+        summary: '{{yards}} yd × {{width_in}}" {{finish}}: ${{usd}}'
+        hint: Each line gets its own Request button. Leave empty to show "Ask for a quote".
+        fields:
+          - { name: label, label: Label, widget: string, hint: 'e.g. 50 yards x 15" 497A Silane' }
+          - { name: yards, label: Yards, widget: number, value_type: float, required: false }
+          - { name: width_in, label: Width (inches), widget: number, value_type: float, required: false }
+          - { name: finish, label: Finish, widget: string, required: false }
+          - { name: usd, label: Price (USD), widget: number, value_type: float }
+      - name: photos
+        label: Photos
+        widget: list
+        required: false
+        fields:
+          - { name: src, label: Photo, widget: image }
+          - { name: alt, label: Describe the photo, widget: string }
+          - { name: width, label: Width (px), widget: number, required: false }
+          - { name: height, label: Height (px), widget: number, required: false }
+      - { name: sort, label: Sort order, widget: number, default: 999, required: false }
+      - { name: legacy_pages, label: Old site pages, widget: list, required: false, hint: 'For reference only' }
+      - { name: body, label: Description, widget: markdown, required: false }
+
+  - name: shelves
+    label: Shelves
+    folder: src/content/shelves
+    extension: md
+    format: frontmatter
+    create: false
+    delete: false
+    identifier_field: title
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: intro, label: Intro, widget: text }
+      - { name: image, label: Image, widget: image }
+      - { name: order, label: Order, widget: number }
+      - { name: body, label: Notes, widget: markdown, required: false }
+
+  - name: guides
+    label: Learn and policy pages
+    label_singular: Page
+    folder: src/content/guides
+    extension: md
+    format: frontmatter
+    create: true
+    identifier_field: title
+    summary: '{{short}} ({{section}})'
+    view_groups:
+      - { label: Section, field: section }
+    fields:
+      - { name: title, label: Page title (browser tab and search), widget: string }
+      - { name: short, label: Short name (heading and menus), widget: string }
+      - name: section
+        label: Section
+        widget: select
+        options:
+          - { label: Learn · basics, value: learn }
+          - { label: Learn · weaves, value: weaves }
+          - { label: Learn · finishes, value: finishes }
+          - { label: About, value: about }
+          - { label: Policy, value: policy }
+      - { name: order, label: Order, widget: number, default: 99 }
+      - name: photos
+        label: Photos
+        widget: list
+        required: false
+        fields:
+          - { name: src, label: Photo, widget: image }
+          - { name: alt, label: Describe the photo, widget: string }
+          - { name: width, label: Width (px), widget: number, required: false }
+          - { name: height, label: Height (px), widget: number, required: false }
+      - { name: legacy_page, label: Old site page, widget: string, required: false }
+      - { name: body, label: Text, widget: markdown }
+
+  - name: listings
+    label: Also for sale
+    label_singular: Listing
+    folder: src/content/listings
+    extension: md
+    format: frontmatter
+    create: true
+    identifier_field: title
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: price, label: Price, widget: string, hint: 'Free text, e.g. "$95,000" or "Call for pricing"' }
+      - name: status
+        label: Status
+        widget: select
+        default: available
+        options:
+          - { label: Available, value: available }
+          - { label: Sale pending, value: pending }
+          - { label: Sold, value: sold }
+      - { name: order, label: Order, widget: number, default: 9 }
+      - { name: image, label: Main image, widget: image, required: false }
+      - { name: image_alt, label: Describe the main image, widget: string, required: false }
+      - { name: facts, label: Key facts, widget: list, required: false }
+      - name: photos
+        label: More photos
+        widget: list
+        required: false
+        fields:
+          - { name: src, label: Photo, widget: image }
+          - { name: alt, label: Describe the photo, widget: string }
+          - { name: width, label: Width (px), widget: number, required: false }
+          - { name: height, label: Height (px), widget: number, required: false }
+      - { name: body, label: Description, widget: markdown, required: false }
+
+  - name: settings
+    label: Business details
+    files:
+      - name: settings
+        label: Contact, shipping and payment
+        file: src/data/settings.json
+        format: json
+        fields:
+          - { name: business, label: Business name, widget: string }
+          - { name: owner, label: Owner, widget: string }
+          - { name: email, label: Order email, widget: string }
+          - { name: phone, label: Phone, widget: string }
+          - { name: location, label: Location, widget: string }
+          - { name: since, label: In business since, widget: string }
+          - { name: customers, label: Customers served, widget: string }
+          - { name: announcement, label: Announcement, widget: string, required: false }
+          - { name: shipping_note, label: Shipping note, widget: text }
+          - { name: payment_note, label: Payment note, widget: text }
+          - { name: order_note, label: How ordering works, widget: text }
+      - name: finishes
+        label: Finish codes
+        file: src/data/finishes.json
+        format: json
+        fields:
+          - name: finishes
+            label: Finish codes
+            label_singular: Finish code
+            widget: list
+            summary: '{{code}}: {{description}}'
+            fields:
+              - { name: code, label: Code, widget: string }
+              - { name: description, label: What it is, widget: text }

@@ -1,0 +1,80 @@
+---
+import { getCollection } from 'astro:content';
+import Arrow from './Arrow.astro';
+import Glyph from './Glyph.astro';
+import { site, tel } from '../lib/format';
+const shelves = (await getCollection('shelves')).sort((a, b) => a.data.order - b.data.order);
+const year = new Date().getFullYear();
+---
+<footer class="foot on-dark">
+  <div class="wrap">
+    <div class="top">
+      <p class="big">Cloth, cut<br /> to the yard.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="/order/">Order a roll <Arrow /></a>
+        <a class="btn btn-on-dark" href={`mailto:${site.email}`}>{site.email}</a>
+      </div>
+    </div>
+    <div class="cols">
+      <div>
+        <h2>Shop</h2>
+        <ul>
+          <li><a href="/cloth/">All cloth</a></li>
+          {shelves.map((s) => <li><a href={`/shelves/${s.id}/`}>{s.data.title}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <h2>Learn</h2>
+        <ul>
+          <li><a href="/learn/#weaves">Weaves</a></li>
+          <li><a href="/learn/#finishes">Finishes</a></li>
+          <li><a href="/learn/finish-codes/">Finish codes</a></li>
+          <li><a href="/learn/how-its-sold/">How it's sold</a></li>
+          <li><a href="/learn/glass-chemistry/">Glass chemistry</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>About</h2>
+        <ul>
+          <li><a href="/about/">Our story</a></li>
+          <li><a href="/about/packing/">How we pack</a></li>
+          <li><a href="/about/shipping/">Shipping</a></li>
+          <li><a href="/about/payment/">Payment</a></li>
+          <li><a href="/about/refunds/">Refunds</a></li>
+          <li><a href="/also-for-sale/">Also for sale</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <ul>
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><a href={tel()}>{site.phone}</a></li>
+          <li><span>{site.location}</span></li>
+          <li><span>Since {site.since}</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="bar">
+      <span class="mark"><Glyph size={14} /> © {year} {site.business}</span>
+      <span>Small-roll prices include free UPS ground to the lower 48.</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .foot { background: var(--slate); color: rgba(255, 255, 255, .72); border-radius: 32px 32px 0 0; padding: 104px 0 32px; margin-top: 40px; }
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 32px; padding-bottom: 72px; border-bottom: 1px solid rgba(255, 255, 255, .1); }
+  .big { font: 300 clamp(2.75rem, 7vw, 6rem)/1 var(--display); color: #fff; letter-spacing: -.03em; }
+  .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; padding: 56px 0; }
+  h2 { font: 500 .75rem/1 var(--body); text-transform: uppercase; letter-spacing: .12em; color: rgba(255, 255, 255, .6); margin-bottom: 18px; }
+  ul { list-style: none; padding: 0; display: grid; gap: 4px; }
+  li a, li span { display: inline-flex; align-items: center; min-height: 32px; font-size: .9375rem; overflow-wrap: anywhere; }
+  li a { transition: color .25s; }
+  li a:hover { color: #fff; }
+  .bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, .1); font-size: .875rem; }
+  .mark { display: inline-flex; align-items: center; gap: 10px; }
+  @media (max-width: 760px) {
+    .cols { grid-template-columns: 1fr 1fr; }
+    li a, li span { min-height: 44px; }
+  }
+</style>

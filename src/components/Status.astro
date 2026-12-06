@@ -1,0 +1,5 @@
+---
+import { statusLabel } from '../lib/format';
+const { status } = Astro.props as { status: string };
+---
+<span class={`pill st-${status}`}><span class="dot" aria-hidden="true"></span>{statusLabel(status)}</span>
