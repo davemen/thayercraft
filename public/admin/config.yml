@@ -5,6 +5,8 @@ backend:
   name: github
   repo: davemen/thayercraft
   branch: main
+  base_url: https://sveltia-cms-auth.davemen-1e6.workers.dev
+  auth_scope: public_repo
   commit_messages:
     create: 'Add {{collection}} "{{slug}}"'
     update: 'Update {{collection}} "{{slug}}"'
