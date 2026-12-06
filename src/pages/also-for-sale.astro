@@ -52,8 +52,9 @@ const cls = { available: 'st-in_stock', pending: 'st-low', sold: 'st-sold_out' }
 
 <style>
   .list { display: grid; gap: 24px; padding-bottom: 120px; }
-  .item { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
-  .media { margin: 0; min-height: 100%; aspect-ratio: 3 / 2; }
+  .item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 0; overflow: hidden; }
+  /* Desktop: the media fills its half at the text's height. aspect-ratio here would turn a tall text column into a too-wide photo. */
+  .media { margin: 0; min-height: 420px; height: 100%; }
   .media img { width: 100%; height: 100%; object-fit: cover; }
   .tile { background: var(--slate); display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; padding: 40px; }
   .t-title { font: 300 clamp(2rem, 4vw, 3.25rem)/1 var(--display); color: #fff; letter-spacing: -.02em; }
@@ -66,7 +67,8 @@ const cls = { available: 'st-in_stock', pending: 'st-low', sold: 'st-sold_out' }
   .facts li { position: relative; padding-left: 18px; color: var(--graphite); }
   .facts li::before { content: ''; position: absolute; left: 0; top: .65em; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
   @media (max-width: 899px) {
-    .item { grid-template-columns: 1fr; }
+    .item { grid-template-columns: minmax(0, 1fr); }
+    .media { min-height: 0; height: auto; aspect-ratio: 3 / 2; }
     .body { padding: 28px 22px; }
     .tile { padding: 28px 22px; }
   }

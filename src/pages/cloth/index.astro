@@ -86,7 +86,8 @@ const styleNum = (s: string) => parseInt(s.replace(/\D/g, '') || '0', 10);
 <style>
   .page-head { padding-bottom: 40px; }
   .filters-shell { position: sticky; top: 84px; z-index: 20; padding: 10px 0; }
-  .filters { display: flex; gap: 8px; padding: 8px; border-radius: 20px; background: rgba(255, 255, 255, .82); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--line); box-shadow: var(--shadow-card); overflow-x: auto; scrollbar-width: none; }
+  /* position: relative keeps the absolutely positioned .vh labels inside the scroller; without it they widen the phone page. */
+  .filters { position: relative; display: flex; gap: 8px; padding: 8px; border-radius: 20px; background: rgba(255, 255, 255, .82); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--line); box-shadow: var(--shadow-card); overflow-x: auto; scrollbar-width: none; }
   .filters label { flex: 0 0 auto; }
   .filters select { width: auto; min-width: 140px; }
   .f-search { flex: 1 1 240px !important; min-width: 200px; }

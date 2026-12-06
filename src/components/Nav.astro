@@ -42,10 +42,11 @@ const current = (h: string) => path.startsWith(h) || (h === '/cloth/' && path.st
 </header>
 
 <style>
-  .nav-shell { position: fixed; inset: 16px 0 auto; z-index: 50; display: flex; justify-content: center; pointer-events: none; view-transition-name: nav; }
+  .nav-shell { position: fixed; inset: 16px 0 auto; z-index: 50; display: flex; justify-content: center; pointer-events: none; }
+  /* view-transition-name sits on .nav, not the shell: on an ancestor it becomes a backdrop root and the blur sees nothing. */
   .nav {
-    pointer-events: auto; width: min(1200px, calc(100% - 32px)); height: 60px; display: flex; align-items: center; gap: 12px;
-    padding: 0 8px 0 22px; border-radius: var(--r-pill); background: rgba(255, 255, 255, .74);
+    pointer-events: auto; width: min(1200px, calc(100% - 32px)); height: 60px; display: flex; align-items: center; gap: 12px; view-transition-name: nav;
+    padding: 0 8px 0 22px; border-radius: var(--r-pill); background: rgba(255, 255, 255, .86);
     backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
     border: 1px solid var(--line); box-shadow: var(--shadow-btn); transition: height .4s var(--ease), box-shadow .4s var(--ease);
   }

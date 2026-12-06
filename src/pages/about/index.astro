@@ -52,7 +52,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   .txt h1 { font-size: clamp(3rem, 7vw, 6rem); letter-spacing: -.035em; line-height: .95; }
   .pic { margin: 0; border-radius: var(--r-card); overflow: hidden; aspect-ratio: 16 / 10; box-shadow: var(--shadow-card); }
   .pic img { width: 100%; height: 100%; object-fit: cover; }
-  .story { padding-top: 96px; display: grid; justify-items: center; }
+  .story { padding-top: 96px; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; }
   .story .prose { font-size: 1.125rem; }
   .ph { margin-top: 48px; width: 100%; max-width: 68ch; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
