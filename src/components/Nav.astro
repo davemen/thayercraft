@@ -52,6 +52,8 @@ const current = (h: string) => path.startsWith(h) || (h === '/cloth/' && path.st
   }
   :global(.scrolled) .nav { height: 52px; box-shadow: var(--shadow-card); }
   .brand { display: inline-flex; align-items: center; gap: 10px; font: 400 1.125rem/1 var(--display); color: var(--ink); letter-spacing: -.01em; min-height: 44px; }
+  .brand :global(svg) { transition: transform .5s var(--ease); }
+  .brand:hover :global(svg) { transform: rotate(90deg); }
   .links { display: flex; gap: 4px; list-style: none; padding: 0; margin: 0 auto; }
   .links a { position: relative; display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 999px; font-size: .9375rem; color: var(--graphite); transition: color .25s, background-color .25s; }
   .links a:hover { color: var(--ink); background: rgba(24, 24, 37, .04); }

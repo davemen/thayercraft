@@ -274,7 +274,7 @@ const meters = ['Drape', 'Stability', 'Wet-out'];
   .dec-intro { display: grid; gap: 20px; align-content: start; }
   .specimen { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font: 300 clamp(1.75rem, 3.6vw, 3rem)/1.2 var(--display); color: var(--ink); letter-spacing: -.02em; }
   .chip { position: relative; padding: 4px 2px; min-height: 44px; text-decoration: underline dotted var(--pebble); text-decoration-thickness: 2px; text-underline-offset: 8px; transition: color .25s, text-decoration-color .25s; }
-  .chip:hover { color: var(--rose); }
+  .chip:hover { color: var(--rose); text-decoration-style: solid; text-decoration-color: currentColor; }
   .chip.on { text-decoration: underline solid var(--ink); text-decoration-thickness: 2px; }
   .chip.on::after { content: ''; position: absolute; right: -4px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--tangerine); }
   .sep { color: var(--pebble); }

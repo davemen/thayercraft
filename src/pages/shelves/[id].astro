@@ -59,7 +59,7 @@ const priced = items.filter((s) => s.data.prices.length).length;
   .others { padding-bottom: 120px; }
   .h-sm { font-size: 1.5rem; margin-bottom: 16px; }
   .others ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-  .pill-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--snow); border: 1px solid var(--line-2); color: var(--ink); transition: border-color .25s, color .25s; }
-  .pill-link:hover { color: var(--rose); border-color: rgba(201, 123, 132, .5); }
+  .pill-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--snow); border: 1px solid var(--line-2); color: var(--ink); transition: border-color .25s, color .25s, transform .25s; }
+  .pill-link:hover { color: var(--rose); border-color: rgba(201, 123, 132, .5); transform: translateY(-1px); }
   @media (max-width: 899px) { .split { grid-template-columns: 1fr; } .banner { order: -1; aspect-ratio: 16 / 9; } }
 </style>

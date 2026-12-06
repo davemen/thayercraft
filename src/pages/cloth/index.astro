@@ -85,7 +85,8 @@ const styleNum = (s: string) => parseInt(s.replace(/\D/g, '') || '0', 10);
 
 <style>
   .page-head { padding-bottom: 40px; }
-  .filters-shell { position: sticky; top: 84px; z-index: 20; padding: 10px 0; }
+  /* The fog band starts at the nav's bottom edge, so rows don't peek through between the nav and the filters. */
+  .filters-shell { position: sticky; top: 68px; z-index: 20; padding: 16px 0 10px; background: var(--fog); }
   /* position: relative keeps the absolutely positioned .vh labels inside the scroller; without it they widen the phone page. */
   .filters { position: relative; display: flex; gap: 8px; padding: 8px; border-radius: 20px; background: rgba(255, 255, 255, .82); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--line); box-shadow: var(--shadow-card); overflow-x: auto; scrollbar-width: none; }
   .filters label { flex: 0 0 auto; }
@@ -101,7 +102,7 @@ const styleNum = (s: string) => parseInt(s.replace(/\D/g, '') || '0', 10);
   .thead { height: 48px; font: 500 .75rem/1 var(--body); text-transform: uppercase; letter-spacing: .1em; color: var(--stone); border-bottom: 1px solid var(--line); }
   .tr { position: relative; min-height: 64px; border-top: 1px solid var(--line); transition: background-color .2s; font-size: .9375rem; }
   .tr:first-child { border-top: 0; }
-  .tr:hover { background: #fafafa; }
+  .tr:hover { background: #fafafa; box-shadow: inset 3px 0 0 var(--tangerine); }
   .tr:hover .c-style a { color: var(--rose); }
   .tr[hidden] { display: none; }
   .c-style { display: grid; gap: 2px; }
@@ -117,7 +118,7 @@ const styleNum = (s: string) => parseInt(s.replace(/\D/g, '') || '0', 10);
   .ask { color: var(--stone); font-weight: 400; }
   .empty { padding: 64px 24px; text-align: center; display: grid; gap: 16px; justify-items: center; }
   @media (max-width: 899px) {
-    .filters-shell { top: 76px; }
+    .filters-shell { top: 68px; }
     .thead { display: none; }
     .tr { grid-template-columns: 1fr auto; grid-template-areas: 'style from' 'meta meta' 'stock stock'; gap: 6px 12px; padding: 16px 18px; }
     .c-style { grid-area: style; } .c-from { grid-area: from; }
