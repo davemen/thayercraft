@@ -58,3 +58,30 @@ Left for Dave (secrets, so they are pasted by hand, never by the agent):
 
 Until step 3 is done, a save commits to GitHub but the Action only builds and does not publish.
 Anyone who edits needs push access to `davemen/thayercraft` (add them as a collaborator).
+
+## Excel upload (/admin/sheet/)
+
+The owner can download the cloth catalogue as an .xlsx, edit it in Excel and upload it at
+`/admin/sheet/`. The style .md files stay the store; an upload rewrites only the files whose data
+changed, in one commit, and the Deploy action publishes it.
+
+- `src/lib/sheet.ts`: the column contract, the download builder and the upload merge/validation.
+- `functions/admin/sheet/api.ts`: Pages Function. Reads the files live from GitHub (GraphQL), commits
+  with `createCommitOnBranch` pinned to the head the owner checked against, so it can't overwrite a
+  newer editor save. Password in the `x-sheet-password` header.
+- `public/admin/sheet/index.html`: the page (password, download, check, publish).
+- Tests: `npm test` (converter round trip on the real files, and the function against a fake GitHub).
+
+Left for Dave (secrets, pasted by hand):
+
+1. Create a fine-grained token at https://github.com/settings/personal-access-tokens/new: name
+   "Thayercraft spreadsheet upload", Repository access **Only select repositories** →
+   `davemen/thayercraft`, Permissions → **Contents: Read and write**. Copy it.
+2. In this folder:
+   ```
+   npx wrangler pages secret put GITHUB_TOKEN --project-name thayercraft      # the token
+   npx wrangler pages secret put UPLOAD_PASSWORD --project-name thayercraft   # a password for the owner
+   ```
+3. Redeploy so the function sees them: `gh workflow run deploy.yml`.
+
+When the token expires, uploads fail with "GitHub refused the site's access key"; repeat steps 1 to 3.

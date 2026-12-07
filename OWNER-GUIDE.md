@@ -2,6 +2,24 @@
 
 You can change stock, prices and products yourself, from any browser. You don't need to touch any code.
 
+## Using Excel instead (stock, prices and specs)
+
+You can update the whole cloth catalogue in one Excel file and upload it. You don't need a GitHub account for this, only the upload password.
+
+1. Go to **thayercraft.pages.dev/admin/sheet/** and type the upload password.
+2. Click **Download spreadsheet**. It always matches what is on the site at that moment.
+3. Open it in Excel. The **Styles** sheet has one row per style (stock, status, shelf, weight, finish and so on). The **Prices** sheet has one row per roll you sell. The **How to use** sheet lists the allowed values.
+4. Make your changes and save the file as .xlsx.
+5. Back on the page, choose the file and click **Check**. You see a list of every change, old value and new, before anything happens. If a cell is wrong (a word in a number column, a status that doesn't exist), it tells you the sheet and row to fix.
+6. Click **Publish**. The site updates about a minute later.
+
+Good to know:
+
+- Don't change the **Row ID** column. It ties each row to its page. To add a style, add a row and leave Row ID empty.
+- Deleting a row does **not** remove a style from the site. Put **Yes** in **Hidden** to take one down.
+- Download a fresh copy before each round of edits. If someone saves in the editor between your Check and your Publish, the page asks you to Check again rather than overwrite their change.
+- Descriptions and photos are not in the spreadsheet. Change those in the editor described below.
+
 ## Signing in
 
 1. Go to **thayercraft.pages.dev/admin/** (or **/admin/** on the main address once it moves).

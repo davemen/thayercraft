@@ -30,6 +30,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm test
       - run: npm run build
       - uses: cloudflare/wrangler-action@v3
         if: env.HAS_TOKEN == 'true'

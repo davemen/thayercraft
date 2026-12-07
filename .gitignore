@@ -9,3 +9,4 @@ NotesToDave.html
 .env
 .env.*
 *.log
+.dev.vars

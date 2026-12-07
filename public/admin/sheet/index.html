@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Catalogue spreadsheet · Thayercraft</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<style>
+  :root { --ink: #161616; --soft: #5c5c5c; --line: #dcdcdc; --bg: #f7f7f7; --card: #fff; --go: #1d5c3a; --bad: #9b1c1c; --warn: #7a5200; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .lede { color: var(--soft); margin: 0 0 28px; }
+  ol.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; }
+  .step h2 { font-size: 17px; margin: 0 0 4px; display: flex; gap: 10px; align-items: baseline; }
+  .step h2 span { color: var(--soft); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .step p { margin: 0 0 12px; color: var(--soft); }
+  label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+  input[type=password], input[type=file] { font: inherit; width: 100%; max-width: 360px; padding: 9px 11px; border: 1px solid #bdbdbd; border-radius: 8px; background: #fff; }
+  input[type=file] { padding: 7px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  button { font: inherit; font-weight: 600; padding: 10px 18px; border-radius: 8px; border: 1px solid var(--ink); background: var(--ink); color: #fff; cursor: pointer; }
+  button.quiet { background: #fff; color: var(--ink); }
+  button.go { background: var(--go); border-color: var(--go); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #6aa0ff; outline-offset: 2px; }
+  .msg { margin-top: 12px; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--line); background: #fafafa; }
+  .msg.bad { border-color: #e9b4b4; background: #fdf3f3; color: var(--bad); }
+  .msg.good { border-color: #b4dcc4; background: #f1faf4; color: var(--go); }
+  .msg.warn { border-color: #e8d39b; background: #fdf8ea; color: var(--warn); }
+  .msg ul { margin: 6px 0 0; padding-left: 20px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; color: var(--soft); }
+  td.from { color: var(--soft); text-decoration: line-through; text-decoration-color: #b0b0b0; }
+  .hide { display: none; }
+  .foot { margin-top: 28px; color: var(--soft); font-size: 14px; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Catalogue spreadsheet</h1>
+  <p class="lede">Edit stock, status, prices and specs for every cloth style in Excel, then upload the file here. You see every change before anything goes on the site.</p>
+
+  <ol class="steps">
+    <li class="step">
+      <h2><span>1</span> Password</h2>
+      <label for="pw">Upload password</label>
+      <div class="row">
+        <input id="pw" type="password" autocomplete="current-password" />
+        <label class="row" style="font-weight:400;margin:0"><input id="remember" type="checkbox" /> Remember on this computer</label>
+      </div>
+    </li>
+
+    <li class="step">
+      <h2><span>2</span> Download the current catalogue</h2>
+      <p>Get a fresh copy before each round of edits. It always matches what is on the site right now.</p>
+      <button id="download" class="quiet" type="button">Download spreadsheet</button>
+      <div id="dlmsg" class="msg hide" role="status"></div>
+    </li>
+
+    <li class="step">
+      <h2><span>3</span> Upload your edited file</h2>
+      <p>Save it in Excel as .xlsx, choose it here, then click Check.</p>
+      <label for="file">Edited spreadsheet</label>
+      <div class="row">
+        <input id="file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+        <button id="check" type="button">Check</button>
+      </div>
+      <div id="result" aria-live="polite"></div>
+    </li>
+
+    <li class="step">
+      <h2><span>4</span> Publish</h2>
+      <p>Puts the changes above on the site. It updates in about a minute.</p>
+      <button id="publish" class="go" type="button" disabled>Publish changes</button>
+      <div id="pubmsg" aria-live="polite"></div>
+    </li>
+  </ol>
+
+  <p class="foot">Descriptions and photos are edited in the <a href="/admin/">site editor</a>. Every upload is saved with its history, so any change can be undone.</p>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const API = '/admin/sheet/api';
+  let checked = null; // { file, head, count }
+
+  const saved = localStorage.getItem('sheet-pw');
+  if (saved) { $('pw').value = saved; $('remember').checked = true; }
+  const password = () => {
+    const v = $('pw').value;
+    if ($('remember').checked) localStorage.setItem('sheet-pw', v); else localStorage.removeItem('sheet-pw');
+    return v;
+  };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const box = (kind, html) => `<div class="msg ${kind}">${html}</div>`;
+  const list = (items) => `<ul>${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`;
+  async function call(method, query, body) {
+    if (!$('pw').value) throw new Error('Type the upload password in step 1 first.');
+    const r = await fetch(API + query, { method, body, headers: { 'x-sheet-password': password() } });
+    return r;
+  }
+  async function errorsOf(r) {
+    const j = await r.json().catch(() => ({ errors: [`The server said ${r.status}.`] }));
+    return j;
+  }
+
+  $('download').onclick = async () => {
+    const m = $('dlmsg'); m.className = 'msg'; m.textContent = 'Preparing the spreadsheet…';
+    $('download').disabled = true;
+    try {
+      const r = await call('GET', '');
+      if (!r.ok) { const j = await errorsOf(r); m.className = 'msg bad'; m.textContent = j.errors.join(' '); return; }
+      const name = (r.headers.get('content-disposition') || '').match(/filename="([^"]+)"/)?.[1] || 'thayercraft-cloth.xlsx';
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(await r.blob()), download: name });
+      document.body.append(a); a.click(); a.remove();
+      m.className = 'msg good'; m.textContent = `Downloaded ${name}. Open it in Excel.`;
+    } catch (e) { m.className = 'msg bad'; m.textContent = e.message; }
+    finally { $('download').disabled = false; }
+  };
+
+  function render(j) {
+    let html = '';
+    if (j.errors?.length) html += box('bad', `<strong>Nothing can be published until these are fixed in the spreadsheet:</strong>${list(j.errors)}`);
+    else if (!j.changes.length) html += box('good', 'No changes: the spreadsheet matches the site.');
+    else {
+      const rows = j.changes.flatMap((c) => c.created
+        ? [`<tr><td>${esc(c.style)}</td><td colspan="3">New style</td></tr>`]
+        : c.fields.map((f, i) => `<tr><td>${i ? '' : esc(c.style)}</td><td>${esc(f.field)}</td><td class="from">${esc(f.from)}</td><td>${esc(f.to)}</td></tr>`));
+      html += box('good', `<strong>${j.changes.length} style${j.changes.length === 1 ? '' : 's'} will change.</strong> Check the list, then click Publish.`)
+        + `<table><thead><tr><th>Style</th><th>Field</th><th>Now</th><th>After</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+    }
+    if (j.notes?.length) html += box('warn', list(j.notes));
+    return html;
+  }
+
+  $('file').onchange = () => { checked = null; $('publish').disabled = true; $('result').innerHTML = ''; $('pubmsg').innerHTML = ''; };
+  $('check').onclick = async () => {
+    const f = $('file').files[0];
+    $('pubmsg').innerHTML = ''; checked = null; $('publish').disabled = true;
+    if (!f) { $('result').innerHTML = box('bad', 'Choose your edited spreadsheet first.'); return; }
+    $('result').innerHTML = box('', 'Checking…'); $('check').disabled = true;
+    try {
+      const r = await call('POST', '?mode=check', f);
+      const j = await errorsOf(r);
+      if (!r.ok && !j.changes) { $('result').innerHTML = box('bad', esc(j.errors.join(' '))); return; }
+      $('result').innerHTML = render(j);
+      if (r.ok && j.changes.length) { checked = { file: f, head: j.head, count: j.changes.length }; $('publish').disabled = false; }
+    } catch (e) { $('result').innerHTML = box('bad', esc(e.message)); }
+    finally { $('check').disabled = false; }
+  };
+
+  $('publish').onclick = async () => {
+    if (!checked) return;
+    $('publish').disabled = true; $('pubmsg').innerHTML = box('', 'Publishing…');
+    try {
+      const r = await call('POST', `?mode=publish&expect=${encodeURIComponent(checked.head)}`, checked.file);
+      const j = await errorsOf(r);
+      if (!r.ok) { $('pubmsg').innerHTML = box('bad', `<strong>Not published.</strong>${list(j.errors || [])}`); if (r.status !== 409) $('publish').disabled = false; return; }
+      $('pubmsg').innerHTML = box('good', `<strong>Published.</strong> ${checked.count} style${checked.count === 1 ? '' : 's'} saved. The site shows the changes in about a minute.`);
+      checked = null; $('result').innerHTML = '';
+    } catch (e) { $('pubmsg').innerHTML = box('bad', esc(e.message)); $('publish').disabled = false; }
+  };
+</script>
+</body>
+</html>
